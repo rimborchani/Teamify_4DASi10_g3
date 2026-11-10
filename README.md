@@ -1,13 +1,8 @@
-# Teamify_4DASi10_g3
-# Plateforme de constitution automatique de groupes d'apprentissage collaboratif
+# Teamify — Plateforme intelligente de constitution de groupes collaboratifs
 
-**Architecture Web Distribuée (AWD)** · ESPRIT School of Engineering · 4ᵉ année Génie Informatique · 2026–2027
+**Une solution web distribuée pour former automatiquement des groupes d'apprentissage équilibrés et favoriser la collaboration entre étudiants.**
 
-![Projet](https://img.shields.io/badge/Projet-Apprentissage%20Collaboratif-7E0C6E)
-![Architecture](https://img.shields.io/badge/Architecture-Microservices-A5559A)
-![Microservices](https://img.shields.io/badge/Microservices-7-CB9EC5)
-![Statut](https://img.shields.io/badge/Statut-En%20développement-orange)
-
+*Architecture Web Distribuée (AWD) · ESPRIT School of Engineering · 4ᵉ année Génie Informatique · 2026–2027*
 ---
 
 ## Présentation du projet
