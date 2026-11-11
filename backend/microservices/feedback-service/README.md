@@ -22,36 +22,22 @@ Le service utilise les identifiants des étudiants et des groupes pour assurer l
 - **ORM / Persistance :** Spring Data JPA, Hibernate
 - **Outil de construction :** Maven
 - **Documentation API :** Swagger / OpenAPI (Springdoc)
+  Swagger UI: http://localhost:8084/swagger-ui/index.html
 
 
 ## 3. Structure du projet
-
+tn.esprit.ms5
+├── config       SwaggerConfig 
+├── controller   FeedbackController
+├── dto          request/response 
+├── entity       Feedback, InteractionSociale, Rapport
+├── exception    GlobalExceptionHandler, ResourceNotFoundException, ConflictException
+├── mapper       FeedbackMapper
+├── repository   FeedbackRepository
+└── service      FeedbackService
 ```text
-MS5/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── tn/
-│   │   │       └── esprit/
-│   │   │           └── ms5/
-│   │   │               ├── entity/
-│   │   │               │   ├── Feedback.java
-│   │   │               │   ├── InteractionSociale.java
-│   │   │               │   └── Rapport.java
-│   │   │               ├── repository/
-│   │   │               ├── service/
-│   │   │               ├── controller/
-│   │   │               └── Ms5Application.java
-│   │   └── resources/
-│   │       └── application.properties
-│   └── test/
-│       └── java/
-├── pom.xml
-├── .gitignore
-└── README.md
-```
 
-Adapt this structure to your chosen technology.
+```
 
 ## 4. Installation et configuration
 
