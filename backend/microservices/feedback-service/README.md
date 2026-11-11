@@ -26,6 +26,7 @@ Le service utilise les identifiants des étudiants et des groupes pour assurer l
 
 
 ## 3. Structure du projet
+```text
 tn.esprit.ms5
 ├── config       SwaggerConfig 
 ├── controller   FeedbackController
@@ -35,8 +36,6 @@ tn.esprit.ms5
 ├── mapper       FeedbackMapper
 ├── repository   FeedbackRepository
 └── service      FeedbackService
-```text
-
 ```
 
 ## 4. Installation et configuration
@@ -89,7 +88,7 @@ Le microservice est accessible sur le port **8084**.
 | POST | `/feedback/addFeedbacks` | Ajouter plusieurs feedbacks |
 
 
-## 7. Base de données
+## 6. Base de données
 
 - **Type de base de données :** PostgreSQL
 - **Nom de la base de données :** ms5 (à adapter selon la configuration réelle)
