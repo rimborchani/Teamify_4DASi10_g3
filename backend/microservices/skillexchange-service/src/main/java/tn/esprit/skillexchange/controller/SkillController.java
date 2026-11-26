@@ -2,9 +2,9 @@ package tn.esprit.skillexchange.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/skills")
@@ -13,13 +13,7 @@ public class SkillController {
 
     @Operation(summary = "Get all skills")
     @GetMapping
-    public List<String> getAll() {
-        return List.of("Java", "Angular", "Docker");
-    }
-
-    @Operation(summary = "Add a skill")
-    @PostMapping
-    public String add(@RequestBody String skill) {
-        return "Added: " + skill;
+    public String getAll() {
+        return "Hello from my microservice skill exchange";
     }
 }
