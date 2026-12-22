@@ -7,12 +7,11 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class OpenApiConfig {
-
     @Bean
-    public OpenAPI gamificationOpenApi() {
+    public OpenAPI gamificationOpenAPI() {
         return new OpenAPI().info(new Info()
-                .title("Gamification Service API")
-                .description("Microservice de gamification (Teamify / ReboisTN) - CRUD des avatars")
-                .version("0.0.1"));
+                .title("Microservice Gamification")
+                .version("1.0")
+                .description("CRUD des 7 entités : événements, règles, points, points d'équipe, badges, badges étudiants, niveaux"));
     }
 }
