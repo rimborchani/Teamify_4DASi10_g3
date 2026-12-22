@@ -9,18 +9,14 @@ import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.cloud.loadbalancer.annotation.LoadBalancerClient;
 import org.springframework.context.annotation.Bean;
 
-import static org.springframework.web.reactive.function.server.RouterFunctions.route;
-
 @SpringBootApplication
 @EnableDiscoveryClient
 @LoadBalancerClient(name = "skills", configuration = LoadBalancerConfig.class)
-
 public class ApiGatewayApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(ApiGatewayApplication.class, args);
     }
-
 
     @Bean
     public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
@@ -30,7 +26,14 @@ public class ApiGatewayApplication {
                 .route("skillexchange-docs", r -> r.path("/skillexchange/v3/api-docs")
                         .filters(f -> f.rewritePath("/skillexchange/v3/api-docs", "/v3/api-docs"))
                         .uri("lb://skillexchange-service"))
+
+                // NEW: profiling endpoints
+                .route("profiling", r -> r.path("/api/etudiants/**")
+                        .uri("lb://profiling-service"))
+                // NEW: profiling Swagger docs
+                .route("profiling-docs", r -> r.path("/profiling/v3/api-docs")
+                        .filters(f -> f.rewritePath("/profiling/v3/api-docs", "/v3/api-docs"))
+                        .uri("lb://profiling-service"))
                 .build();
     }
 }
-
