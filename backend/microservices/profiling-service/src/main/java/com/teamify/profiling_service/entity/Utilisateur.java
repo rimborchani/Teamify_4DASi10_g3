@@ -13,7 +13,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
 import java.util.Locale;
 
 @Entity
@@ -35,21 +34,6 @@ public class Utilisateur extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role;
-
-    // ---------- Authentification ----------
-    private Boolean actif;
-
-    private String motDePasseHash;
-
-    private String codeActivationHash;
-
-    private Instant codeExpiration;
-
-    private Integer tentativesCode;
-
-    private String jetonHash;
-
-    private Instant jetonExpiration;
 
     /** E-mail toujours en minuscules : les autres services peuvent le chercher sans ambiguïté. */
     @PrePersist
