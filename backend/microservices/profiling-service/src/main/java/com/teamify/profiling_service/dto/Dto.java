@@ -1,4 +1,3 @@
-/*
 package com.teamify.profiling_service.dto;
 
 import com.teamify.profiling_service.entity.Role;
@@ -70,9 +69,7 @@ public final class Dto {
                                     @NotEmpty @Valid List<QuestionRequest> questions) {
     }
 
-    */
-/** Vue d'une question pour l'étudiant : sans la bonne réponse. *//*
-
+    /** Vue d'une question pour l'étudiant : sans la bonne réponse. */
     public record QuestionView(UUID id, String texte) {
     }
 
@@ -88,4 +85,3 @@ public final class Dto {
     public record ValidationRequest(@NotNull UUID enseignantId, @NotNull Boolean valide) {
     }
 }
-*/
