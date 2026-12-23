@@ -1,3 +1,4 @@
+/*
 package com.teamify.profiling_service.controller;
 
 import com.teamify.profiling_service.dto.Dto.AffectationRequest;
@@ -65,3 +66,4 @@ public class AdminController {
         return adminService.listerUtilisateurs();
     }
 }
+*/
