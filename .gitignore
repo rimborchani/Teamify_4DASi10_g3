@@ -76,4 +76,5 @@ dist/
 /gradlew.bat
 /build.gradle
 /settings.gradle
-/HELP.mdtarget/
+/HELP.md
+target/
