@@ -1,0 +1,600 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Teamify | Génération des groupes</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #5145e5;
+            --primary-dark: #3d32bd;
+            --background: #f5f6fc;
+            --text: #252b42;
+            --muted: #7b8195;
+            --border: #e5e7ef;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: white;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: var(--primary);
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .brand i {
+            margin-right: 8px;
+        }
+
+        .navbar-label {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* PAGE */
+
+        .page-container {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 0 15px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            font-weight: 750;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        /* CARD */
+
+        .main-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 5px 25px rgba(35, 40, 80, .04);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .section-divider {
+            border-color: var(--border);
+            margin: 25px 0;
+        }
+
+        /* FORM */
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 650;
+            margin-bottom: 9px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 48px;
+            border: 1px solid #dfe2ec;
+            border-radius: 9px;
+            font-size: 14px;
+            padding: 11px 14px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(81, 69, 229, .10);
+        }
+
+        .form-hint {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* CRITERES */
+
+        .criteria-container {
+            background: #f9f9ff;
+            border: 1px solid #e6e5fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .criteria-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .criteria-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #eeecff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .criteria-container select {
+            background-color: white;
+            min-height: 170px;
+            padding: 10px;
+        }
+
+        .criteria-container option {
+            padding: 9px;
+            border-radius: 5px;
+        }
+
+        .criteria-container option:checked {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* BUTTON */
+
+        .btn-generate {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .btn-generate:hover {
+            background: var(--primary-dark);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* RESULTS */
+
+        .result-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 25px;
+            box-shadow: 0 5px 25px rgba(35, 40, 80, .04);
+        }
+
+        .stat-card {
+            background: #f8f8ff;
+            border: 1px solid #e9e8fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: 750;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .group-card {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .group-card h5 {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .group-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #eeecff;
+            color: var(--primary);
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+
+        .selected-criteria {
+            display: inline-block;
+            background: #eeecff;
+            color: var(--primary);
+            padding: 6px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            margin: 4px;
+        }
+
+        .errorlist {
+            color: #dc3545;
+            font-size: 13px;
+            padding-left: 18px;
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .main-card,
+            .result-card {
+                padding: 22px 18px;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="#" class="brand">
+                <i class="bi bi-diagram-3-fill"></i>Teamify
+            </a>
+
+            <span class="navbar-label">
+                Espace enseignant
+            </span>
+        </div>
+    </div>
+</nav>
+
+
+<main class="page-container">
+
+    <!-- TITRE -->
+    <div class="page-heading">
+        <h1>Génération des groupes</h1>
+        <p>
+            Configurez votre classe et choisissez les critères
+            pour générer automatiquement les équipes.
+        </p>
+    </div>
+
+
+    <!-- FORMULAIRE -->
+    <div class="main-card">
+
+        <div class="section-title">
+            <i class="bi bi-sliders2 text-primary me-2"></i>
+            Configuration de la génération
+        </div>
+
+        <p class="section-description">
+            Remplissez les informations suivantes avant de lancer
+            la génération.
+        </p>
+
+        {% if erreur %}
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ erreur }}
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <!-- INFORMATIONS GENERALES -->
+            <h6 class="section-title mb-3">
+                Informations générales
+            </h6>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">
+                        <i class="bi bi-book me-1"></i>
+                        Cours
+                    </label>
+
+                    {{ form.cours }}
+
+                    {% if form.cours.errors %}
+                        <div class="text-danger small">
+                            {{ form.cours.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">
+                        <i class="bi bi-mortarboard me-1"></i>
+                        Classe
+                    </label>
+
+                    {{ form.classe }}
+
+                    {% if form.classe.errors %}
+                        <div class="text-danger small">
+                            {{ form.classe.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <hr class="section-divider">
+
+
+            <!-- IMPORTATION -->
+            <h6 class="section-title mb-2">
+                Liste des étudiants
+            </h6>
+
+            <p class="section-description">
+                Importez le fichier Excel contenant les données
+                des étudiants de votre classe.
+            </p>
+
+            <div class="mb-4">
+
+                <label class="form-label">
+                    <i class="bi bi-file-earmark-excel me-1"></i>
+                    Fichier Excel
+                </label>
+
+                {{ form.fichier }}
+
+                <div class="form-hint">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Format accepté : .xlsx
+                </div>
+
+                {% if form.fichier.errors %}
+                    <div class="text-danger small">
+                        {{ form.fichier.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <hr class="section-divider">
+
+
+            <!-- CRITERES -->
+            <div class="criteria-container mb-4">
+
+                <div class="criteria-header">
+
+                    <div class="criteria-icon">
+                        <i class="bi bi-funnel"></i>
+                    </div>
+
+                    <div>
+                        <h6 class="section-title mb-1">
+                            Critères de constitution des groupes
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            Sélectionnez les critères à prendre en compte.
+                        </p>
+                    </div>
+
+                </div>
+
+                <label class="form-label">
+                    Critères disponibles
+                </label>
+
+                {{ form.criteres }}
+
+                <div class="form-hint">
+                    Maintenez Ctrl (ou Cmd sur Mac) pour sélectionner
+                    plusieurs critères.
+                </div>
+
+                {% if form.criteres.errors %}
+                    <div class="text-danger small mt-2">
+                        {{ form.criteres.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- BOUTON -->
+            <button type="submit" class="btn btn-generate w-100">
+                <i class="bi bi-magic me-2"></i>
+                Générer les groupes
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- RESULTATS -->
+    {% if resultat %}
+
+        <div class="result-card">
+
+            <div class="d-flex align-items-center mb-4">
+                <i class="bi bi-check-circle-fill text-success fs-3 me-3"></i>
+
+                <div>
+                    <h4 class="mb-1">Génération terminée</h4>
+                    <p class="text-muted small mb-0">
+                        Les groupes ont été générés avec succès.
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- STATISTIQUES -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-number">
+                            {{ resultat.nombre_etudiants }}
+                        </div>
+
+                        <div class="stat-label">
+                            Étudiants
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-number">
+                            {{ resultat.nombre_groupes }}
+                        </div>
+
+                        <div class="stat-label">
+                            Groupes générés
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATIONS -->
+            <div class="mb-4">
+                <p>
+                    <strong>Cours :</strong>
+                    {{ resultat.cours }}
+                </p>
+
+                <p>
+                    <strong>Classe :</strong>
+                    {{ resultat.classe }}
+                </p>
+
+                <strong>Critères sélectionnés :</strong>
+
+                <div class="mt-2">
+                    {% for critere in resultat.criteres %}
+                        <span class="selected-criteria">
+                            {{ critere }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+
+            <!-- GROUPES -->
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-people me-2 text-primary"></i>
+                Groupes proposés
+            </h5>
+
+            {% for groupe in resultat.groupes %}
+
+                <div class="group-card">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h5 class="mb-0">
+                            <span class="group-number">
+                                {{ groupe.numero }}
+                            </span>
+                            Groupe {{ groupe.numero }}
+                        </h5>
+
+                        <span class="badge bg-light text-dark">
+                            {{ groupe.membres|length }} membres
+                        </span>
+
+                    </div>
+
+                    <ul class="mb-0">
+                        {% for membre in groupe.membres %}
+                            <li class="mb-2">
+                                {{ membre }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+
+<footer>
+    Teamify - Génération intelligente des groupes
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+Django
+djangorestframework
+drf-spectacular
+py-eureka-client
+python-dotenv
