@@ -1,161 +1,75 @@
-
-import numpy as np
-import joblib
-import pandas as pd
-
+"""Application des modèles pré-entraînés sur Google Colab (scaler, ACP, KMeans)."""
+from functools import lru_cache
 from pathlib import Path
 
-from groups.ml.preprocessing import prepare_dataset
+import joblib
+import pandas as pd
+from sklearn.metrics import silhouette_score
 
+from .preprocessing import prepare_dataset
 
-# Chemin des modèles entraînés sur Google Colab
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 
-SCALER_PATH = MODEL_DIR / "scaler.pkl"
-PCA_PATH = MODEL_DIR / "pca8.pkl"
-KMEANS_PATH = MODEL_DIR / "kmeans_final.pkl"
+# Clé JSON Profiling -> colonne du dataset
+CHAMPS_MODELE = {
+    "cgpa": "What is your current CGPA?",
+    "sgpa": "What was your previous SGPA?",
+    "credits": "How many Credit did you have completed?",
+    "assiduite": "Average attendance on class",
+    "heuresEtude": "How many hour do you study daily?",
+    "seancesEtude": "How many times do you seat for study in a day?",
+    "heuresCompetences": "How many hour do you spent daily on your skill development?",
+    "heuresReseaux": "How many hour do you spent daily in social media?",
+    "niveauAnglais": "Status of your English language proficiency",
+    "semestre": "Current Semester",
+    "modeApprentissage": "What is your preferable learning mode?",
+    "competences": "What are the skills do you have ?",
+    "interets": "What is you interested area?",
+}
 
-# Taille cible d'une équipe
-TAILLE_CIBLE_EQUIPE = 6
+# Part minimale d'étudiants renseignés, pour chaque variable, pour faire confiance au profil
+COUVERTURE_MIN = 0.8
 
 
+@lru_cache(maxsize=1)
 def charger_modeles():
-    """Charger les modèles pré-entraînés depuis Colab."""
+    return tuple(joblib.load(MODEL_DIR / nom)
+                 for nom in ("scaler.pkl", "pca8.pkl", "kmeans_final.pkl"))
 
-    fichiers = [
-        SCALER_PATH,
-        PCA_PATH,
-        KMEANS_PATH
-    ]
 
-    for fichier in fichiers:
-        if not fichier.exists():
-            raise FileNotFoundError(
-                f"Modèle introuvable : {fichier}"
-            )
+def _texte(valeur):
+    if isinstance(valeur, list):
+        noms = [v.get("nom", "") if isinstance(v, dict) else str(v) for v in valeur]
+        return ", ".join(n for n in noms if n) or None
+    return None if valeur == "" else valeur
 
-    scaler = joblib.load(SCALER_PATH)
-    pca = joblib.load(PCA_PATH)
-    kmeans = joblib.load(KMEANS_PATH)
 
-    return scaler, pca, kmeans
+def variables_manquantes(etudiants):
+    n = len(etudiants)
+    return [champ for champ in CHAMPS_MODELE
+            if sum(_texte(e.get(champ)) is not None for e in etudiants) < COUVERTURE_MIN * n]
 
-def entrainer_clustering(df_input=None):
-    """Appliquer les modèles pré-entraînés aux étudiants."""
-    df, X, meta = prepare_dataset(df_input)
+
+def predire_profils(etudiants):
+    """Retourne (profils, silhouette), ou (None, None) si les données sont insuffisantes.
+
+    Imputer presque toutes les variables donnerait des profils sans signification.
+    """
+    if variables_manquantes(etudiants):
+        return None, None
+
+    df = pd.DataFrame([{colonne: _texte(e.get(champ)) for champ, colonne in CHAMPS_MODELE.items()}
+                       for e in etudiants])
+    # Compétences : la 1re compétence déclarée est retenue, comme dans le notebook
+    _, X, meta = prepare_dataset(df)
 
     scaler, pca, kmeans = charger_modeles()
-
-    X_scaled = X.copy()
-    num_cols = meta["num_cols"]
-    X_scaled[num_cols] = scaler.transform(X[num_cols])
-
+    X_scaled = X.astype(float)
+    X_scaled[meta["num_cols"]] = scaler.transform(X[meta["num_cols"]])
     X_pca = pca.transform(X_scaled)
-    df["profil"] = kmeans.predict(X_pca)
+    profils = kmeans.predict(X_pca)
 
-    return {
-        "df": df,
-        "X_pca": X_pca,
-        "pca": pca,
-        "kmeans": kmeans,
-        "scaler": scaler
-    }
-
-
-def determiner_nombre_groupes(nombre_etudiants):
-    """Calculer automatiquement le nombre d'équipes."""
-
-    if nombre_etudiants <= 0:
-        raise ValueError(
-            "Aucun étudiant à répartir."
-        )
-
-    return (
-        nombre_etudiants + TAILLE_CIBLE_EQUIPE - 1
-    ) // TAILLE_CIBLE_EQUIPE
-
-
-def generer_repartition(df):
-    """
-    Répartir les étudiants en équilibrant :
-    - les profils détectés par KMeans ;
-    - le nombre d'étudiants par équipe ;
-    - les niveaux académiques.
-    """
-
-    nombre_etudiants = len(df)
-
-    nombre_groupes = determiner_nombre_groupes(
-        nombre_etudiants
-    )
-
-    cgpa_col = "What is your current CGPA?"
-
-    resultat = df.copy()
-    resultat["groupe"] = -1
-
-    effectifs = [0] * nombre_groupes
-
-    profils_equipes = [
-        {} for _ in range(nombre_groupes)
-    ]
-
-    # Traiter les profils les moins nombreux en premier
-    profils = (
-        resultat["profil"]
-        .value_counts()
-        .sort_values()
-        .index
-    )
-
-    for profil in profils:
-
-        etudiants = resultat[
-            resultat["profil"] == profil
-        ].sort_values(
-            cgpa_col,
-            ascending=True
-        )
-
-        # Distribuer chaque étudiant dans l'équipe
-        # ayant le moins d'étudiants de son profil,
-        # puis le moins d'étudiants au total.
-        for index, row in etudiants.iterrows():
-
-            groupe = min(
-                range(nombre_groupes),
-                key=lambda g: (
-                    profils_equipes[g].get(profil, 0),
-                    effectifs[g],
-                    g
-                )
-            )
-
-            resultat.loc[index, "groupe"] = groupe
-
-            effectifs[groupe] += 1
-
-            profils_equipes[groupe][profil] = (
-                profils_equipes[groupe].get(profil, 0) + 1
-            )
-
-    # Vérifier que tous les étudiants sont affectés
-    if (resultat["groupe"] == -1).any():
-        raise ValueError(
-            "Certains étudiants n'ont pas été affectés."
-        )
-
-    return resultat
-
-def generer_groupes_ml(df_input=None):
-    resultat_ml = entrainer_clustering(df_input)
-
-    df_groupes = generer_repartition(resultat_ml["df"])
-
-    return {
-        "etudiants": df_groupes,
-        "nombre_groupes": int(df_groupes["groupe"].nunique()),
-        "pca": resultat_ml["pca"],
-        "kmeans": resultat_ml["kmeans"],
-        "scaler": resultat_ml["scaler"]
-    }
+    silhouette = None
+    if 1 < len(set(profils)) < len(profils):
+        silhouette = round(float(silhouette_score(X_pca, profils)), 3)
+    return [int(p) for p in profils], silhouette
