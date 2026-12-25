@@ -1,11 +1,9 @@
 package com.reboistn.coursegroup.repository;
 
-import com.reboistn.coursegroup.entity.Course;
+import com.reboistn.coursegroup.entity.*;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.*;
 
-public interface CourseRepository extends JpaRepository<Course, Long> {
-
+public interface CourseRepository extends JpaRepository<Course, UUID> {
     boolean existsByCode(String code);
-
-    boolean existsByCodeAndIdNot(String code, Long id);
 }
