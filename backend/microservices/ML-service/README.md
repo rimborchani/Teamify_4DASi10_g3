@@ -1,62 +1,67 @@
-# [Service Name]
+# ML-SERVICE (Teamify)
 
-## 1. Description
-Briefly explain the purpose of this microservice and the problem it solves.
+Propose le nombre d'équipes d'une classe et leur composition.
 
-## 2. Technology Stack
-- **Programming Language:**
-- **Framework:**
-- **Database:**
-- **Other Tools:**
-
-## 3. Project Structure
-```text
-service-name/
-├── src/
-├── config/
-├── tests/
-├── README.md
-└── [configuration files]
-```
-
-Adapt this structure to your chosen technology.
-
-## 4. Installation and Setup
-### Prerequisites
--
-
-### Installation
+## Installation
 ```bash
-# Add installation commands here
+python -m venv venv
+venv\Scripts\activate          # Linux/macOS : source venv/bin/activate
+pip install -r requirements.txt
 ```
-
-### Run the Service
+Créez la base PostgreSQL `ml_db`, copiez `.env.example` en `.env`, puis :
 ```bash
-# Add the command to start the service
+python manage.py migrate
+python manage.py test groups   # l'utilisateur PostgreSQL doit pouvoir créer une base
+python run_django.py           # avec Eureka ; sinon : python manage.py runserver 8087
 ```
+- Page professeur : http://localhost:8087/generation/
+- Swagger : http://localhost:8087/api/docs/
 
-## 5. Configuration
-List the required environment variables and configuration settings.
+Sans les autres services : `python outils/simulateur_services.py` (classe `4DAS10`).
 
-Use `.env.example` for sample configuration. Never commit real passwords, API keys, or secrets.
-
-## 6. API Endpoints
-| Method | Endpoint | Description |
+## Endpoints
+| Méthode | Chemin | Rôle |
 |---|---|---|
-| GET | /api/... | |
-| POST | /api/... | |
+| GET | /api/ml/criteria | Critères et catégories |
+| GET | /api/ml/courses | Cours (depuis MS3) |
+| GET | /api/ml/classes/{idClasse}/students | Liste de classe (depuis Profiling) |
+| POST | /api/ml/generate-groups | Générer et enregistrer les équipes |
+| GET | /api/ml/results/{id} | Résultat et scores |
+| GET | /api/ml/results/{id}/groups | Équipes et membres |
 
-## 7. Database
-- **Database Type:**
-- **Database Name:**
-- **Main Entities/Tables:**
+Exemple de corps pour la génération :
+```json
+{"idClasse": "4DAS10", "idCours": 1, "cours": "Architecture microservices",
+ "tailleMin": 3, "tailleCible": 4, "tailleMax": 5,
+ "criteres": [{"critere": "competences", "choix": "__toutes__"},
+              {"critere": "niveau", "choix": "__saisie__", "saisie": "3"}]}
+```
 
-## 8. Team Responsibilities
-- **Developer(s):**
-- **Main Responsibilities:**
+## Comment le nombre d'équipes est déterminé
+Il n'y a pas d'historique « classe → nombre d'équipes », donc pas d'apprentissage supervisé
+de ce nombre. Chaque nombre compatible avec les tailles est testé, puis classé par :
+1. part des équipes contenant la catégorie prioritaire ;
+2. proximité avec la taille souhaitée ;
+3. équilibre des catégories entre équipes (1 = parfait).
 
-## 9. Testing
-Explain how to execute tests.
+Le KMeans entraîné sur Colab ajoute un critère d'équilibre (le profil) quand les données suffisent.
 
-## 10. Notes
-Add important technical decisions, dependencies, or integration instructions.
+## Stack technique
+Python, Django, Django REST Framework, drf-spectacular, scikit-learn, PostgreSQL, Eureka.
+
+## Structure
+```text
+config/   réglages et routes
+groups/   formulaire, API, modèles, ML
+outils/   simulateur des services voisins
+```
+
+## Configuration
+Variables : voir `.env.example`. Ne commitez jamais `.env`.
+
+## Base de données
+PostgreSQL `ml_db` : générations, groupes, membres.
+
+## Équipe
+- Développeur(s) :
+- Responsabilités :

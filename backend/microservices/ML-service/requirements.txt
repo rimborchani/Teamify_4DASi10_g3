@@ -1,0 +1,12 @@
+Django>=6.1,<6.2
+djangorestframework
+drf-spectacular
+py-eureka-client
+python-dotenv
+psycopg[binary]
+httpx
+pandas
+numpy
+scikit-learn==1.6.1
+joblib
+openpyxl
