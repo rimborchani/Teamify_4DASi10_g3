@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-@Service
+//@Service
 @RequiredArgsConstructor
 public class AdminService {
 

@@ -1,14 +1,17 @@
+
 server:
-  port: 8082
+  port: 8601
 
 spring:
   application:
     name: PROFILING-SERVICE
+
   datasource:
     url: jdbc:postgresql://localhost:5432/profiling_v2
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
       ddl-auto: update
