@@ -1,3 +1,4 @@
+/*
 package com.teamify.profiling_service.controller;
 
 import com.teamify.profiling_service.dto.Dto.QuizCreateRequest;
@@ -64,3 +65,4 @@ public class QuizController {
         return quizService.soumettre(quizId, req);
     }
 }
+*/
