@@ -1,3 +1,4 @@
+/*
 package com.teamify.profiling_service.service;
 
 import com.teamify.profiling_service.dto.Dto.CompetenceRequest;
@@ -30,7 +31,9 @@ public class EtudiantService {
         return Mapper.etudiant(trouver(id));
     }
 
-    /** L'étudiant ne modifie que sa bio et sa photo : nom, prénom, e-mail et moyenne viennent du CSV. */
+    */
+/** L'étudiant ne modifie que sa bio et sa photo : nom, prénom, e-mail et moyenne viennent du CSV. *//*
+
     @Transactional
     public EtudiantResponse modifier(UUID id, EtudiantUpdateRequest req) {
         Etudiant e = trouver(id);
@@ -49,7 +52,9 @@ public class EtudiantService {
         return competenceRepository.findByEtudiantId(etudiantId).stream().map(Mapper::competence).toList();
     }
 
-    /** Seules les compétences certifiées sont visibles par les autres. */
+    */
+/** Seules les compétences certifiées sont visibles par les autres. *//*
+
     @Transactional(readOnly = true)
     public List<CompetenceResponse> competencesCertifiees(UUID etudiantId) {
         trouver(etudiantId);
@@ -94,3 +99,4 @@ public class EtudiantService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Étudiant introuvable"));
     }
 }
+*/
