@@ -1,3 +1,4 @@
+/*
 package com.teamify.profiling_service.service;
 
 import com.teamify.profiling_service.dto.Dto;
@@ -41,3 +42,4 @@ final class Mapper {
                 q.getQuestions().stream().map(x -> new Dto.QuestionView(x.getId(), x.getTexte())).toList());
     }
 }
+*/
