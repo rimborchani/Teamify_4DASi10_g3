@@ -1,66 +1,56 @@
 package com.reboistn.coursegroup.service;
 
-import com.reboistn.coursegroup.dto.CourseRequest;
-import com.reboistn.coursegroup.dto.CourseResponse;
-import com.reboistn.coursegroup.entity.Course;
-import com.reboistn.coursegroup.exception.DuplicateResourceException;
-import com.reboistn.coursegroup.exception.ResourceNotFoundException;
-import com.reboistn.coursegroup.repository.CourseRepository;
-import java.util.List;
+import com.reboistn.coursegroup.dto.*;
+import com.reboistn.coursegroup.entity.*;
+import com.reboistn.coursegroup.exception.*;
+import com.reboistn.coursegroup.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
 
 @Service
 @Transactional
 public class CourseService {
 
-    private final CourseRepository repository;
+    private final CourseRepository courses;
+    private final ClassRoomRepository classes;
 
-    public CourseService(CourseRepository repository) {
-        this.repository = repository;
+    public CourseService(CourseRepository courses, ClassRoomRepository classes) {
+        this.courses = courses;
+        this.classes = classes;
     }
 
-    public CourseResponse create(CourseRequest request) {
-        if (repository.existsByCode(request.code())) {
-            throw new DuplicateResourceException("Un cours avec le code '" + request.code() + "' existe déjà");
+    public Course trouver(UUID id) {
+        return courses.findById(id).orElseThrow(() -> new NotFoundException("Cours introuvable : " + id));
+    }
+
+    public List<CourseResponse> lister() { return courses.findAll().stream().map(CourseResponse::from).toList(); }
+
+    public CourseResponse lire(UUID id) { return CourseResponse.from(trouver(id)); }
+
+    public void supprimer(UUID id) {
+        Course e = trouver(id);
+        if (classes.existsByCourseId(id)) throw new ConflictException("Ce cours contient des classes");
+        courses.delete(e);
+    }
+
+    public CourseResponse creer(CourseRequest r) {
+        if (courses.existsByCode(r.code())) throw new ConflictException("Code de cours déjà utilisé");
+        return CourseResponse.from(courses.save(remplir(new Course(), r)));
+    }
+
+    public CourseResponse modifier(UUID id, CourseRequest r) {
+        Course c = trouver(id);
+        if (!c.getCode().equals(r.code()) && courses.existsByCode(r.code())) {
+            throw new ConflictException("Code de cours déjà utilisé");
         }
-        Course course = new Course();
-        apply(course, request);
-        return CourseResponse.from(repository.save(course));
+        return CourseResponse.from(remplir(c, r));
     }
 
-    @Transactional(readOnly = true)
-    public List<CourseResponse> findAll() {
-        return repository.findAll().stream().map(CourseResponse::from).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public CourseResponse findById(Long id) {
-        return CourseResponse.from(getOrThrow(id));
-    }
-
-    public CourseResponse update(Long id, CourseRequest request) {
-        Course course = getOrThrow(id);
-        if (repository.existsByCodeAndIdNot(request.code(), id)) {
-            throw new DuplicateResourceException("Un cours avec le code '" + request.code() + "' existe déjà");
-        }
-        apply(course, request);
-        return CourseResponse.from(repository.save(course));
-    }
-
-    public void delete(Long id) {
-        repository.delete(getOrThrow(id));
-    }
-
-    private Course getOrThrow(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable (id=" + id + ")"));
-    }
-
-    private void apply(Course course, CourseRequest r) {
-        course.setCode(r.code());
-        course.setName(r.name());
-        course.setDescription(r.description());
-        course.setLevel(r.level());
+    private Course remplir(Course c, CourseRequest r) {
+        c.setCode(r.code());
+        c.setNom(r.nom());
+        c.setEnseignantId(r.enseignantId());
+        return c;
     }
 }
