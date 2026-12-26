@@ -1,0 +1,56 @@
+services:
+  # ---------- Base de données PostgreSQL ----------
+  postgres:
+    image: postgres:17
+    container_name: profiling-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-profiling_v2}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      # Obligatoire : sans DB_PASSWORD, docker compose s'arrête avec un message clair
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      # 5433 côté Windows pour ne pas entrer en conflit avec PostgreSQL local (5432)
+      - "5433:5432"
+    volumes:
+      - profiling-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-profiling_v2}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - profiling-net
+
+  # ---------- Microservice profiling ----------
+  profiling-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: profiling-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Dans Docker, l'hôte de la base est le nom du service "postgres" (pas localhost)
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-profiling_v2}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      # Eureka : par défaut le serveur tourne sur votre machine Windows (hors Docker)
+      EUREKA_URL: ${EUREKA_URL:-http://host.docker.internal:8761/eureka/}
+    ports:
+      - "8082:8082"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - profiling-net
+
+networks:
+  profiling-net:
+    driver: bridge
+
+volumes:
+  profiling-pgdata:

@@ -1,0 +1,50 @@
+# Version pour les coéquipiers : utilise l'image publiée sur Docker Hub (pas besoin du code source)
+# Lancer :  docker compose -f docker-compose.hub.yml up -d
+services:
+  postgres:
+    image: postgres:17
+    container_name: profiling-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-profiling_v2}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5433:5432"
+    volumes:
+      - profiling-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-profiling_v2}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - profiling-net
+
+  profiling-service:
+    image: oussema100/profiling-service:1.0
+    container_name: profiling-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-profiling_v2}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      EUREKA_URL: ${EUREKA_URL:-http://host.docker.internal:8761/eureka/}
+    ports:
+      - "8082:8082"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - profiling-net
+
+networks:
+  profiling-net:
+    driver: bridge
+
+volumes:
+  profiling-pgdata:
