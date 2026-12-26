@@ -1,0 +1,43 @@
+
+package tn.esprit.apigateway;
+
+import config.LoadBalancerConfig;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
+import org.springframework.cloud.loadbalancer.annotation.LoadBalancerClient;
+import org.springframework.context.annotation.Bean;
+
+@SpringBootApplication
+@EnableDiscoveryClient
+
+// Random Load Balancer uniquement pour ML-SERVICE
+@LoadBalancerClient(
+       name = "ML-SERVICE",
+        configuration = LoadBalancerConfig.class
+)
+public class ApiGatewayApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(ApiGatewayApplication.class, args);
+    }
+
+    @Bean
+    public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
+        return builder.routes()
+
+                // Route ML-service
+                .route("ml-service", r -> r.path("/api/ml/**")
+                        .uri("lb://ML-SERVICE"))
+
+                // Documentation Swagger ML-service
+                .route("ml-service-docs", r -> r.path("/ml/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/ml/v3/api-docs", "/api/schema/"))
+                        .uri("lb://ML-SERVICE"))
+
+                .build();
+    }
+}
