@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teamify | Génération des groupes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5145e5;
+            --primary-dark: #3d32bd;
+            --background: #f5f6fc;
+            --text: #252b42;
+            --muted: #7b8195;
+            --border: #e5e7ef;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: white;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: var(--primary);
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .brand i {
+            margin-right: 8px;
+        }
+
+        .navbar-label {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* PAGE */
+
+        .page-container {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 15px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            font-weight: 750;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        /* CARDS */
+
+        .main-card,
+        .result-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 5px 25px rgba(35, 40, 80, .04);
+        }
+
+        .result-card {
+            margin-top: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .section-divider {
+            border-color: var(--border);
+            margin: 25px 0;
+        }
+
+        /* FORM */
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 650;
+            margin-bottom: 9px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 48px;
+            border: 1px solid #dfe2ec;
+            border-radius: 9px;
+            font-size: 14px;
+            padding: 11px 14px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(81, 69, 229, .10);
+        }
+
+        .form-hint {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* CRITERES */
+
+        .criteria-container {
+            background: #f9f9ff;
+            border: 1px solid #e6e5fa;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .criteria-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .criteria-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #eeecff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .criteria-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 17px;
+            height: 100%;
+        }
+
+        .criteria-item .form-select {
+            min-height: 48px;
+        }
+
+        .criteria-item option {
+            padding: 7px;
+        }
+
+        .criteria-item option:checked {
+            background: var(--primary);
+            color: white;
+        }
+
+        .criteria-description {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        /* BUTTON */
+
+        .btn-generate {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .btn-generate:hover {
+            background: var(--primary-dark);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* RESULTS */
+
+        .stat-card {
+            background: #f8f8ff;
+            border: 1px solid #e9e8fa;
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: 750;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .group-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+            background: white;
+        }
+
+        .group-card h5 {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .group-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: #eeecff;
+            color: var(--primary);
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+
+        .table {
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #f8f8ff;
+            color: #555b73;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .selected-criteria {
+            display: inline-block;
+            background: #eeecff;
+            color: var(--primary);
+            padding: 6px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            margin: 4px;
+        }
+
+        .errorlist {
+            color: #dc3545;
+            font-size: 13px;
+            padding-left: 18px;
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .main-card,
+            .result-card {
+                padding: 22px 18px;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .criteria-container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="container d-flex justify-content-between">
+        <span class="brand"><i class="bi bi-diagram-3-fill"></i>Teamify</span>
+        <span class="navbar-label">Espace enseignant</span>
+    </div>
+</nav>
+
+<main class="page-container">
+    <div class="page-heading">
+        <h1>Génération des groupes</h1>
+        <p>Choisissez les critères, importez la classe, puis générez les équipes.</p>
+    </div>
+
+    <div class="main-card">
+        {% if erreur %}<div class="alert alert-warning">{{ erreur }}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h6 class="section-title mb-3">1. Cours</h6>
+            <div class="mb-4">{{ form.cours }}{{ form.cours.errors }}</div>
+
+            <h6 class="section-title mb-3">2. Critères</h6>
+            <div class="criteria-container mb-4">
+                <div class="row g-3">
+                    {% for liste, saisie in form.champs_criteres %}
+                    <div class="col-md-6"><div class="criteria-item">
+                        <label class="form-label" for="{{ liste.id_for_label }}">{{ liste.label }}</label>
+                        {{ liste }}
+                        <div class="saisie">{{ saisie }}{{ saisie.errors }}</div>
+                    </div></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <h6 class="section-title mb-3">3. Classe</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="{{ form.classe.id_for_label }}">{{ form.classe.label }}</label>
+                    {{ form.classe }}{{ form.classe.errors }}
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" name="action" value="importer" class="btn btn-outline-primary w-100 py-2">
+                        <i class="bi bi-download me-1"></i>Importer la liste de classe
+                    </button>
+                </div>
+            </div>
+
+            {% if etudiants %}
+            <div class="alert alert-success">{{ etudiants|length }} étudiants importés.</div>
+            <div class="table-responsive mb-3" style="max-height:260px">
+                <table class="table table-sm">
+                    <thead><tr><th>Nom</th><th>Prénom</th><th>CGPA (sur 4)</th></tr></thead>
+                    <tbody>{% for e in etudiants %}<tr><td>{{ e.nom }}</td><td>{{ e.prenom }}</td><td>{{ e.cgpa|default_if_none:"-" }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            <p class="section-description">Données disponibles dans Profiling :
+                {% for d in disponibilite %}<span class="selected-criteria">{{ d.label }} : {{ d.renseignes }}/{{ d.total }}</span>{% endfor %}
+            </p>
+            {% endif %}
+
+            
+
+            <button type="submit" name="action" value="generer" class="btn btn-generate w-100">
+                <i class="bi bi-magic me-2"></i>Générer les groupes
+            </button>
+        </form>
+    </div>
+
+    {% if resultat %}
+    <div class="result-card">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="stat-card"><div class="stat-number">{{ resultat.nombre_etudiants }}</div><div class="stat-label">Étudiants</div></div></div>
+            <div class="col-md-4"><div class="stat-card"><div class="stat-number">{{ resultat.nombre_groupes }}</div><div class="stat-label">Équipes proposées</div></div></div>
+            <div class="col-md-4"><div class="stat-card"><div class="stat-number">{% widthratio resultat.score_equilibre 1 100 %} %</div><div class="stat-label">Équilibre</div></div></div>
+        </div>
+        <p><strong>{{ resultat.cours }}</strong> — classe {{ resultat.id_classe }}</p>
+        {% for c in resultat.criteres %}<span class="selected-criteria">{{ c.label }} : {{ c.choix }}</span>{% endfor %}
+        {% for a in resultat.avertissements %}<div class="alert alert-warning mt-2 py-2 small">{{ a }}</div>{% endfor %}
+        <hr class="section-divider">
+        {% for groupe in resultat.groupes.all %}
+        <div class="group-card mb-4">
+            <h5><span class="group-number">{{ groupe.numero }}</span>Groupe {{ groupe.numero }} ({{ groupe.membres.count }} membres)</h5>
+            <div class="table-responsive"><table class="table table-hover">
+                <thead><tr><th>Étudiant</th><th>Catégories</th><th>Profil ML</th></tr></thead>
+                <tbody>{% for m in groupe.membres.all %}
+                    <tr><td>{{ m.prenom }} {{ m.nom }}</td>
+                        <td>{% for valeurs in m.categories.values %}{{ valeurs|join:", "|default:"-" }}{% if not forloop.last %} · {% endif %}{% endfor %}</td>
+                        <td>{{ m.profil|default_if_none:"-" }}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</main>
+
+<script>
+    document.querySelectorAll("select.critere").forEach(function (liste) {
+        const zone = liste.parentElement.querySelector(".saisie");
+        const maj = () => { zone.hidden = liste.value !== "{{ SAISIE }}"; };
+        liste.addEventListener("change", maj);
+        maj();
+    });
+</script>
+</body>
+</html>
