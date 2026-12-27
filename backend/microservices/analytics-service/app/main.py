@@ -1,46 +1,56 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import APIRouter, FastAPI
 from fastapi.responses import RedirectResponse
 
-from .config import settings
-from .database import Base, SessionLocal, engine
-from .routes import router
-from .seed import seed_if_empty
+from app import models  # noqa: F401  (déclare les tables)
+from app.core import eureka
+from app.core.config import settings
+from app.core.database import Base, engine
+from app.routers import comparisons, dashboard, events, groups, students
+
+PREFIX = settings.api_prefix
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(engine)  # crée les tables manquantes
-    if settings.seed_demo_data:
-        with SessionLocal() as db:
-            seed_if_empty(db)
+    Base.metadata.create_all(engine)
+    await eureka.register()
     yield
+    await eureka.unregister()
 
 
 app = FastAPI(
-    title=settings.app_name,
-    version="0.1.0",
-    description="Microservice d'analytique : participation, performance et avancement des projets.",
+    title="Teamify - MS7 Analytics",
+    description="Collecte et analyse l'activité des étudiants et des groupes de la plateforme Teamify.",
+    version="1.0.0",
+    docs_url=f"{PREFIX}/docs",
+    redoc_url=f"{PREFIX}/redoc",
+    openapi_url=f"{PREFIX}/openapi.json",
+    openapi_tags=[
+        {"name": "Événements", "description": "Données reçues des autres microservices"},
+        {"name": "Étudiants", "description": "StudentAnalytics"},
+        {"name": "Groupes", "description": "GroupAnalytics"},
+        {"name": "Comparaisons", "description": "GroupComparison"},
+        {"name": "Tableau de bord et rapports", "description": "Indicateurs et synthèses"},
+        {"name": "Santé", "description": "État du service (utilisé par Eureka)"},
+    ],
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(router)
+api = APIRouter(prefix=PREFIX)
+for module in (events, students, groups, comparisons, dashboard):
+    api.include_router(module.router)
 
 
-@app.get("/health", summary="Health")
+@api.get("/health", tags=["Santé"], summary="Vérifier l'état du service")
 def health():
-    return {"status": "ok", "service": settings.app_name}
+    return {"status": "UP"}
+
+
+app.include_router(api)
 
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse("/docs")
+    return RedirectResponse(f"{PREFIX}/docs")
