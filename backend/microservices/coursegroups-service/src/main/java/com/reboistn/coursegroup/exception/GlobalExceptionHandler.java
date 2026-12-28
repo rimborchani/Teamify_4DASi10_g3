@@ -1,5 +1,7 @@
 package com.reboistn.coursegroup.exception;
 
+import feign.FeignException;
+import feign.codec.DecodeException;
 import org.springframework.dao.*;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -39,5 +41,19 @@ public class GlobalExceptionHandler {
 
     private ProblemDetail probleme(HttpStatus statut, String detail) {
         return ProblemDetail.forStatusAndDetail(statut, detail);
+    }
+    @ExceptionHandler(DecodeException.class)
+    public ProblemDetail reponseIllisible(DecodeException e) {
+        return probleme(HttpStatus.BAD_GATEWAY, "Réponse illisible de Profiling");
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ProblemDetail serviceIndisponible(FeignException e) {
+        return probleme(HttpStatus.SERVICE_UNAVAILABLE, "Service Profiling indisponible");
+    }
+
+    @ExceptionHandler(FeignException.NotFound.class)
+    public ProblemDetail distantIntrouvable(FeignException.NotFound e) {
+        return probleme(HttpStatus.NOT_FOUND, "Ressource introuvable dans Profiling");
     }
 }
