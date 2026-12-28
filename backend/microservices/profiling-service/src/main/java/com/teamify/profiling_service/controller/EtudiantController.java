@@ -1,4 +1,3 @@
-/*
 package com.teamify.profiling_service.controller;
 
 import com.teamify.profiling_service.dto.Dto.CompetenceRequest;
@@ -70,4 +69,3 @@ public class EtudiantController {
         etudiantService.supprimerCompetence(id, competenceId);
     }
 }
-*/
