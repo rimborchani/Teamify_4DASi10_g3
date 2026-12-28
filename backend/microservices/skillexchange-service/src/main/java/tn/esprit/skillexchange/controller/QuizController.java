@@ -2,6 +2,7 @@ package tn.esprit.skillexchange.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.skillexchange.entity.*;
+import tn.esprit.skillexchange.messaging.QuizEventPublisher;
 import tn.esprit.skillexchange.service.QuizService;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.List;
 @RequestMapping("/api/skills/quiz")
 @RequiredArgsConstructor
 public class QuizController {
+    private final QuizEventPublisher publisher;
     private final QuizService service;
 
     // what the student sees: no correct answer
@@ -34,6 +36,12 @@ public class QuizController {
 
     @PostMapping("/{id}/passer")
     public Quiz passer(@PathVariable Long id, @RequestBody List<Integer> reponses) {
-        return service.passer(id, reponses);
+        Quiz quiz = service.passer(id, reponses);   // saved first
+        publisher.publishQuizTermine(quiz);         // then announced
+        return quiz;
+    }
+    @PostMapping("/{id}/generer")
+    public void generer(@PathVariable Long id) {
+        service.genererQuestions(id);
     }
 }

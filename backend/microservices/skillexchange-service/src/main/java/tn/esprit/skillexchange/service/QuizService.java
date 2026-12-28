@@ -18,6 +18,7 @@ import java.util.List;
 public class QuizService {
     private final QuizRepository quizRepository;
     private final QuestionQuizRepository questionRepository;
+    private final QuestionGenerator generator;
 
     // one quiz per student, on the skill that student learned
     public void genererPour(SessionEchange session) {
@@ -34,6 +35,7 @@ public class QuizService {
         quiz.setScoreMinimum(70);   // pass mark in %
         quiz.setStatut(StatutQuiz.A_PASSER);
         quizRepository.save(quiz);
+        generator.generer(quiz);
     }
 
     public List<Quiz> findAll() {
@@ -74,5 +76,12 @@ public class QuizService {
     private Quiz trouver(Long id) {
         return quizRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }// generates questions only if the quiz has none
+    public void genererQuestions(Long idQuiz) {
+        Quiz quiz = trouver(idQuiz);
+        if (quiz.getStatut() == StatutQuiz.A_PASSER && questions(idQuiz).isEmpty()) {
+            generator.generer(quiz);
+        }
     }
+
 }
