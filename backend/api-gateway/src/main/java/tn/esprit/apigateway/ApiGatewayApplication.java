@@ -1,3 +1,4 @@
+
 package tn.esprit.apigateway;
 
 import config.LoadBalancerConfig;
@@ -12,6 +13,11 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 @EnableDiscoveryClient
 @LoadBalancerClient(name = "skills", configuration = LoadBalancerConfig.class)
+@LoadBalancerClient(
+        name = "ML-SERVICE",
+        configuration = LoadBalancerConfig.class
+)
+
 public class ApiGatewayApplication {
 
     public static void main(String[] args) {
@@ -34,6 +40,17 @@ public class ApiGatewayApplication {
                 .route("profiling-docs", r -> r.path("/profiling/v3/api-docs")
                         .filters(f -> f.rewritePath("/profiling/v3/api-docs", "/v3/api-docs"))
                         .uri("lb://profiling-service"))
+
+                // Route ML-service
+                .route("ml-service", r -> r.path("/api/ml/**")
+                        .uri("lb://ML-SERVICE"))
+
+                // Documentation Swagger ML-service
+                .route("ml-service-docs", r -> r.path("/ml/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/ml/v3/api-docs", "/api/schema/"))
+                        .uri("lb://ML-SERVICE"))
                 .build();
     }
 }
+
