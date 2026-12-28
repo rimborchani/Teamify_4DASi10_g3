@@ -1,4 +1,4 @@
-/*
+
 package com.teamify.profiling_service.controller;
 
 import com.teamify.profiling_service.dto.Dto.QuizCreateRequest;
@@ -63,6 +63,4 @@ public class QuizController {
     @PostMapping("/quiz/{quizId}/soumettre")
     public QuizResponse soumettre(@PathVariable UUID quizId, @Valid @RequestBody SoumissionRequest req) {
         return quizService.soumettre(quizId, req);
-    }
-}
-*/
+

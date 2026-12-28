@@ -3,7 +3,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.skillexchange.entity.Appariement;
 import tn.esprit.skillexchange.service.AppariementService;
-
+import java.util.List;
 @RestController
 @RequestMapping("/api/skills/appariements")
 @RequiredArgsConstructor
@@ -19,4 +19,10 @@ public class AppariementController {
     public Appariement refuser(@PathVariable Long id) {
         return service.repondre(id, false);
     }
+    @GetMapping
+    public List<Appariement> findAll() {
+        return service.findAll();
+    }
+
+
 }

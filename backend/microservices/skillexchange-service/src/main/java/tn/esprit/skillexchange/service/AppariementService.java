@@ -1,4 +1,5 @@
 package tn.esprit.skillexchange.service;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -7,14 +8,22 @@ import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.skillexchange.entity.*;
 import tn.esprit.skillexchange.enums.*;
 import tn.esprit.skillexchange.repository.*;
+
 import java.time.LocalDateTime;
+import java.util.List;   // NEW
 
 @Service
 @RequiredArgsConstructor   // injects the repositories
 @Transactional
 public class AppariementService {
+
     private final AppariementRepository appariementRepository;
     private final DemandeCompetenceRepository demandeRepository;
+
+    // NEW: used by the frontend to show the matches
+    public List<Appariement> findAll() {
+        return appariementRepository.findAll();
+    }
 
     // A wants what B offers AND B wants what A offers
     public void chercherPartenaire(DemandeCompetence nouvelle) {
