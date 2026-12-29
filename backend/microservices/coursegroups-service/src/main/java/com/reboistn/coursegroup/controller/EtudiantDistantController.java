@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/courses")
+@RequestMapping("/api/etudiants")
 public class EtudiantDistantController {
 
     private final ProfilingClient profilingClient;
@@ -15,7 +15,7 @@ public class EtudiantDistantController {
         this.profilingClient = profilingClient;
     }
 
-    @GetMapping("/etudiant/{id}")
+    @GetMapping("/{id}")
     public EtudiantDto getEtudiant(@PathVariable("id") UUID id) {
         return profilingClient.findEtudiant(id);
     }

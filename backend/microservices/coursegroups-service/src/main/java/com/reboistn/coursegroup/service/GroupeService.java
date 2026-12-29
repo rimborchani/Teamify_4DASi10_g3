@@ -3,6 +3,7 @@ package com.reboistn.coursegroup.service;
 import com.reboistn.coursegroup.dto.*;
 import com.reboistn.coursegroup.entity.*;
 import com.reboistn.coursegroup.exception.*;
+import com.reboistn.coursegroup.producer.GroupesProducer;
 import com.reboistn.coursegroup.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,12 +17,16 @@ public class GroupeService {
     private final EquipeRepository equipes;
     private final AffectationRepository affectations;
     private final DemandeService demandes;
+    private final GroupesProducer groupesProducer;
 
-    public GroupeService(VersionGroupesRepository versions, EquipeRepository equipes, AffectationRepository affectations, DemandeService demandes) {
+    public GroupeService(VersionGroupesRepository versions, EquipeRepository equipes,
+                         AffectationRepository affectations, DemandeService demandes,
+                         GroupesProducer groupesProducer) {
         this.versions = versions;
         this.equipes = equipes;
         this.affectations = affectations;
         this.demandes = demandes;
+        this.groupesProducer = groupesProducer;
     }
 
     // ----- Versions -----
@@ -108,7 +113,12 @@ public class GroupeService {
                 .filter(a -> a.getStatut() == StatutVersion.PUBLIEE)
                 .forEach(VersionGroupes::archiver);
         v.publier();
+        groupesProducer.envoyerNotification("Groupes publiés pour le projet : "
+                + v.getDemande().getProjet().getId());
+        v.getEquipes().forEach(e -> groupesProducer.envoyerEquipe(
+                "Nouvelle équipe : " + e.getId() + " - " + e.getNom()));
         return VersionResponse.from(v);
+
     }
 
     // ----- Equipes -----
