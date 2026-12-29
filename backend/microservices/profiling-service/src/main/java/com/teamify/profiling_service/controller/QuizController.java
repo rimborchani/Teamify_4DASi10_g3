@@ -1,4 +1,3 @@
-
 package com.teamify.profiling_service.controller;
 
 import com.teamify.profiling_service.dto.Dto.QuizCreateRequest;
@@ -22,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-//@RestController
+@RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
 @Tag(name = "Quiz")
@@ -63,4 +62,5 @@ public class QuizController {
     @PostMapping("/quiz/{quizId}/soumettre")
     public QuizResponse soumettre(@PathVariable UUID quizId, @Valid @RequestBody SoumissionRequest req) {
         return quizService.soumettre(quizId, req);
-
+    }
+}

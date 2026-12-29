@@ -1,20 +1,53 @@
-import com.teamify.profiling_service.dto.Dto;
+package com.teamify.profiling_service.service;
+
+import com.teamify.profiling_service.dto.Dto.AffectationRequest;
+import com.teamify.profiling_service.dto.Dto.EnseignantRequest;
+import com.teamify.profiling_service.dto.Dto.EnseignantResponse;
+import com.teamify.profiling_service.dto.Dto.ImportReport;
+import com.teamify.profiling_service.dto.Dto.UtilisateurResponse;
 import com.teamify.profiling_service.entity.Enseignant;
 import com.teamify.profiling_service.entity.Etudiant;
-import jakarta.transaction.Transactional;
+import com.teamify.profiling_service.entity.Role;
+import com.teamify.profiling_service.repository.EnseignantRepository;
+import com.teamify.profiling_service.repository.EtudiantRepository;
+import com.teamify.profiling_service.repository.UtilisateurRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
 
-import static io.swagger.v3.core.util.PrimitiveType.EMAIL;
+@Service
+@RequiredArgsConstructor
+public class AdminService {
 
-@Transactional
-    public Dto.ImportReport importerEtudiants(MultipartFile fichier) {
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+    private final UtilisateurRepository utilisateurRepository;
+    private final EtudiantRepository etudiantRepository;
+    private final EnseignantRepository enseignantRepository;
+
+    // ---------- Import CSV des étudiants ----------
+
+    /**
+     * En-tête attendu : email;nom;prenom;identifiant;gpa (séparateur ; ou ,).
+     * Les lignes invalides sont rejetées et listées dans le rapport, les autres sont importées.
+     */
+    @Transactional
+    public ImportReport importerEtudiants(MultipartFile fichier) {
         if (fichier == null || fichier.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fichier CSV vide ou manquant");
         }
@@ -133,9 +166,7 @@ import static io.swagger.v3.core.util.PrimitiveType.EMAIL;
         return Mapper.enseignant(enseignantRepository.save(e));
     }
 
-    */
-/** L'administrateur affecte (ou change) le module et les classes d'un enseignant. *//*
-
+    /** L'administrateur affecte (ou change) le module et les classes d'un enseignant. */
     @Transactional
     public EnseignantResponse affecter(UUID enseignantId, AffectationRequest req) {
         Enseignant e = enseignantRepository.findById(enseignantId)
@@ -160,4 +191,3 @@ import static io.swagger.v3.core.util.PrimitiveType.EMAIL;
         return utilisateurRepository.findAll().stream().map(Mapper::utilisateur).toList();
     }
 }
-*/

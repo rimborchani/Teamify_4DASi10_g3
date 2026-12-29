@@ -1,4 +1,3 @@
-
 package com.teamify.profiling_service.controller;
 
 import com.teamify.profiling_service.dto.Dto.AffectationRequest;
@@ -27,7 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.UUID;
 
-//@RestController
+@RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 @Tag(name = "Administrateur")
@@ -66,4 +65,3 @@ public class AdminController {
         return adminService.listerUtilisateurs();
     }
 }
-*/
