@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "projects": { "teamify": { "projectType": "application", "root": "", "sourceRoot": "src", "architect": {
+    "build": { "builder": "@angular/build:application", "options": {
+      "outputPath": "dist/teamify", "index": "src/index.html", "browser": "src/main.ts", "tsConfig": "tsconfig.json",
+      "styles": ["node_modules/@fontsource/patrick-hand/400.css", "node_modules/@fontsource/schoolbell/400.css", "src/styles.css"] } },
+    "serve": { "builder": "@angular/build:dev-server", "options": { "buildTarget": "teamify:build", "proxyConfig": "proxy.conf.json" } }
+  } } },
+  "cli": { "analytics": false }
+}
