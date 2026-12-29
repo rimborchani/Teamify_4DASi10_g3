@@ -8,7 +8,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/layout.component').then(m => m.LayoutComponent),
     children: [
-      { path: 'profil', loadComponent: () => import('./features/profil/profil.component').then(m => m.ProfilComponent) },
+      { path: 'profil', loadComponent: () => import('./features/profil/profil.component').then(m => m.ProfilComponent) } ,
       { path: 'groupes', loadComponent: () => import('./features/groupes/groupes.component').then(m => m.GroupesComponent) },
       { path: 'gamification', loadComponent: () => import('./features/gamification/gamification.component').then(m => m.GamificationComponent) },
       { path: 'echange', loadComponent: () => import('./features/echange/echange.component').then(m => m.EchangeComponent) },
@@ -16,6 +16,7 @@ export const routes: Routes = [
       { path: 'analytique', loadComponent: () => import('./features/analytique/analytique.component').then(m => m.AnalytiqueComponent) },
       { path: 'ml', loadComponent: () => import('./features/ml/ml.component').then(m => m.MlComponent) },
       { path: '', pathMatch: 'full', redirectTo: 'profil' },
+
     ],
   },
   { path: '**', redirectTo: '' },
