@@ -16,4 +16,6 @@ public class DemandeCompetence {
     @Enumerated(EnumType.STRING)
     private StatutDemande statut;
     private LocalDateTime dateCreation;
+
+
 }

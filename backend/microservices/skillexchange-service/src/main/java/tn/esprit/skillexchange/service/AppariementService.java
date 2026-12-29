@@ -11,6 +11,7 @@ import tn.esprit.skillexchange.repository.*;
 
 import java.time.LocalDateTime;
 import java.util.List;   // NEW
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor   // injects the repositories
@@ -52,17 +53,23 @@ public class AppariementService {
         b.setStatut(StatutDemande.APPARIEE);
     }
 
-    public Appariement repondre(Long id, boolean accepte) {
+    public Appariement repondre(Long id, UUID idEtudiant, boolean accepte) {
         Appariement app = appariementRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (app.getStatut() != StatutAppariement.PROPOSE) {
+        if (!app.concerne(idEtudiant))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your match");
+        if (app.getStatut() != StatutAppariement.PROPOSE)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Already answered");
-        }
-        app.setStatut(accepte ? StatutAppariement.CONFIRME : StatutAppariement.REFUSE);
-        if (!accepte) {   // reopen both demandes
+        if (!accepte) {
+            app.setStatut(StatutAppariement.REFUSE);
             app.getDemandeA().setStatut(StatutDemande.OUVERTE);
             app.getDemandeB().setStatut(StatutDemande.OUVERTE);
+            return app;
         }
+        if (app.getDemandeA().getIdEtudiant().equals(idEtudiant)) app.setAccepteA(true);
+        else app.setAccepteB(true);
+        if (Boolean.TRUE.equals(app.getAccepteA()) && Boolean.TRUE.equals(app.getAccepteB()))
+            app.setStatut(StatutAppariement.CONFIRME);
         return app;
     }
 }

@@ -17,5 +17,12 @@ public class Appariement {
     @Enumerated(EnumType.STRING)
     private StatutAppariement statut;
     private LocalDateTime dateAppariement;
+    private Boolean accepteA;
+    private Boolean accepteB;
+
+    public boolean concerne(UUID idEtudiant) {
+        return demandeA.getIdEtudiant().equals(idEtudiant)
+                || demandeB.getIdEtudiant().equals(idEtudiant);
+    }
 
 }
