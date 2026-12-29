@@ -8,15 +8,21 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.cloud.loadbalancer.annotation.LoadBalancerClient;
+import org.springframework.cloud.loadbalancer.annotation.LoadBalancerClients;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 @EnableDiscoveryClient
-@LoadBalancerClient(name = "skills", configuration = LoadBalancerConfig.class)
-@LoadBalancerClient(
-        name = "ML-SERVICE",
-        configuration = LoadBalancerConfig.class
-)
+@LoadBalancerClients({
+        @LoadBalancerClient(
+                name = "skills",
+                configuration = LoadBalancerConfig.class
+        ),
+        @LoadBalancerClient(
+                name = "ML-SERVICE",
+                configuration = LoadBalancerConfig.class
+        )
+})
 
 public class ApiGatewayApplication {
 
