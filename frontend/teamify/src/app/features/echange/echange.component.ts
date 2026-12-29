@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Etudiant, EtudiantsService } from '../../core/etudiants.service';
 import { Appariement, Demande, EchangeService, Question, Quiz, Session } from './echange.service';
+import {COMPETENCES} from "../profil/competence";
 
 @Component({
   selector: 'app-echange',
@@ -18,13 +19,17 @@ import { Appariement, Demande, EchangeService, Question, Quiz, Session } from '.
     @if (info()) { <p class="info">{{ info() }}</p> }
 
     <div class="grille">
-      <section><h3>Choisissez la compétence à apprendre</h3>
-        <input #apprendre list="connues" placeholder="ex. Angular">
-        <datalist id="connues">@for (c of connues(); track c) { <option [value]="c"></option> }</datalist>
-      </section>
+        <section><h3>Choisissez la compétence à apprendre</h3>
+            <select #apprendre>
+                <option value="">Choisir une compétence…</option>
+                @for (c of competences; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+        </section>
       <section><h3>Choisissez la compétence à offrir</h3>
-        <input #offrir list="miennes" placeholder="ex. Java">
-        <datalist id="miennes">@for (c of miennes(); track c) { <option [value]="c"></option> }</datalist>
+          <select #offrir>
+              <option value="">Choisir une compétence…</option>
+              @for (c of miennes().length ? miennes() : competences; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
       </section>
     </div>
     <button class="btn" [disabled]="!moi()" (click)="creer(apprendre.value, offrir.value)">Trouver un partenaire</button>
@@ -109,6 +114,7 @@ export class EchangeComponent {
   info = signal('');
   private reponses: number[] = [];
   private quizOuvert = 0;
+    competences = COMPETENCES;
 
   mesDemandes = computed(() => this.demandes().filter(d => d.idEtudiant === this.moi()));
   mesAppariements = computed(() => this.appariements().filter(m => this.concerne(m)));
