@@ -1,15 +1,25 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  jakarta.persistence.EntityNotFoundException
+ *  org.springframework.stereotype.Service
+ *  org.springframework.transaction.annotation.Transactional
+ */
 package com.reboistn.gamification.services;
 
 import com.reboistn.gamification.entities.GamificationRule;
 import com.reboistn.gamification.repositories.GamificationRuleRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.reboistn.gamification.services.igamificationrule;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-public class GamificationRuleServiceImpl implements igamificationrule {
+public class GamificationRuleServiceImpl
+implements igamificationrule {
     private final GamificationRuleRepository repository;
 
     public GamificationRuleServiceImpl(GamificationRuleRepository repository) {
@@ -19,37 +29,36 @@ public class GamificationRuleServiceImpl implements igamificationrule {
     @Override
     public GamificationRule create(GamificationRule item) {
         item.setId(null);
-        return repository.save(item);
+        return (GamificationRule)this.repository.save(item);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly=true)
     public List<GamificationRule> findAll() {
-        return repository.findAll();
+        return this.repository.findAll();
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly=true)
     public GamificationRule findById(Long id) {
-        return repository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException(
-                "GamificationRule introuvable avec id : " + id));
+        return (GamificationRule)this.repository.findById(id).orElseThrow(() -> new EntityNotFoundException("GamificationRule introuvable avec id : " + id));
     }
 
     @Override
     public GamificationRule update(Long id, GamificationRule item) {
-        if (!repository.existsById(id)) {
+        if (!this.repository.existsById(id)) {
             throw new EntityNotFoundException("GamificationRule introuvable avec id : " + id);
         }
         item.setId(id);
-        return repository.save(item);
+        return (GamificationRule)this.repository.save(item);
     }
 
     @Override
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
+        if (!this.repository.existsById(id)) {
             throw new EntityNotFoundException("GamificationRule introuvable avec id : " + id);
         }
-        repository.deleteById(id);
+        this.repository.deleteById(id);
     }
 }
+
