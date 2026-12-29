@@ -81,7 +81,8 @@ def choisir_equipes(vecteurs, taille_min, taille_cible, taille_max, priorites=()
         essais.append({"nombreGroupes": k, "tailleMoyenne": round(n / k, 2),
                        "couverturePriorites": round(couverture, 3),
                        "scoreEquilibre": score, "groupes": groupes})
-        meilleur = max(essais, key=lambda e: (e["couverturePriorites"],
-                                          e["scoreEquilibre"],
-                                          e["nombreGroupes"]))
+
+    meilleur = max(essais, key=lambda e: (e["couverturePriorites"],
+                                          -abs(e["tailleMoyenne"] - taille_cible),
+                                          e["scoreEquilibre"]))
     return meilleur, [{c: v for c, v in e.items() if c != "groupes"} for e in essais]

@@ -2,7 +2,8 @@
 from django.db import transaction
 
 from . import criteres as cat
-from .clients import etudiants_de_la_classe
+from .clients import ServiceIndisponible, envoyer_groupes, etudiants_de_la_classe
+from .evenements import publier_groupes_generes
 from .ml.clustering import predire_profils, variables_manquantes
 from .ml.equipes import choisir_equipes
 from .models import Generation, Groupe, Membre
@@ -89,4 +90,15 @@ def generer(id_classe, cours, id_cours, selection, taille_min, taille_cible, tai
                                    for r in retenus},
                        profil=None if profils is None else profils[i])
                 for i in indices])
+
+    # Communication synchrone : envoyer les groupes à Course
+    try:
+        version = envoyer_groupes(generation)
+        print(f"Groupes envoyés à Course : version {version['numeroVersion']}")
+    except ServiceIndisponible as e:
+        generation.avertissements.append(f"Groupes non envoyés à Course : {e}")
+        generation.save(update_fields=["avertissements"])
+
+    # Communication asynchrone : publier l'événement dans RabbitMQ
+    publier_groupes_generes(generation)
     return generation

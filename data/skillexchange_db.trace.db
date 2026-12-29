@@ -1,0 +1,12 @@
+2026-12-23 21:41:30.955621+01:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "SESSIONECHANGE" not found; SQL statement:
+SELECT ID, STATUT FROM SessionEchange [42102-224]
+2026-12-23 21:41:45.598713+01:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "SESSIONECHANGE" not found; SQL statement:
+SELECT ID, STATUT FROM SESSIONECHANGE [42102-224]
+2026-12-23 21:41:55.382236+01:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "SESSION" not found; SQL statement:
+SELECT ID, STATUT FROM SESSION [42102-224]
+2026-12-23 21:42:06.658105+01:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "SESSIONS" not found; SQL statement:
+SELECT ID, STATUT FROM SESSIONS [42102-224]
