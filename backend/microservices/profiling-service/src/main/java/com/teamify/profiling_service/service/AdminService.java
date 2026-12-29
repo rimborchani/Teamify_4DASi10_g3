@@ -1,3 +1,4 @@
+import com.teamify.profiling_service.dto.Dto;
 import com.teamify.profiling_service.entity.Enseignant;
 import com.teamify.profiling_service.entity.Etudiant;
 import jakarta.transaction.Transactional;
@@ -13,7 +14,7 @@ import java.util.*;
 import static io.swagger.v3.core.util.PrimitiveType.EMAIL;
 
 @Transactional
-    public ImportReport importerEtudiants(MultipartFile fichier) {
+    public Dto.ImportReport importerEtudiants(MultipartFile fichier) {
         if (fichier == null || fichier.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fichier CSV vide ou manquant");
         }
