@@ -1,15 +1,25 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  jakarta.persistence.EntityNotFoundException
+ *  org.springframework.stereotype.Service
+ *  org.springframework.transaction.annotation.Transactional
+ */
 package com.reboistn.gamification.services;
 
 import com.reboistn.gamification.entities.StudentBadge;
 import com.reboistn.gamification.repositories.StudentBadgeRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.reboistn.gamification.services.istudentbadge;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-public class StudentBadgeServiceImpl implements istudentbadge {
+public class StudentBadgeServiceImpl
+implements istudentbadge {
     private final StudentBadgeRepository repository;
 
     public StudentBadgeServiceImpl(StudentBadgeRepository repository) {
@@ -19,37 +29,36 @@ public class StudentBadgeServiceImpl implements istudentbadge {
     @Override
     public StudentBadge create(StudentBadge item) {
         item.setId(null);
-        return repository.save(item);
+        return (StudentBadge)this.repository.save(item);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly=true)
     public List<StudentBadge> findAll() {
-        return repository.findAll();
+        return this.repository.findAll();
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly=true)
     public StudentBadge findById(Long id) {
-        return repository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException(
-                "StudentBadge introuvable avec id : " + id));
+        return (StudentBadge)this.repository.findById(id).orElseThrow(() -> new EntityNotFoundException("StudentBadge introuvable avec id : " + id));
     }
 
     @Override
     public StudentBadge update(Long id, StudentBadge item) {
-        if (!repository.existsById(id)) {
+        if (!this.repository.existsById(id)) {
             throw new EntityNotFoundException("StudentBadge introuvable avec id : " + id);
         }
         item.setId(id);
-        return repository.save(item);
+        return (StudentBadge)this.repository.save(item);
     }
 
     @Override
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
+        if (!this.repository.existsById(id)) {
             throw new EntityNotFoundException("StudentBadge introuvable avec id : " + id);
         }
-        repository.deleteById(id);
+        this.repository.deleteById(id);
     }
 }
+
