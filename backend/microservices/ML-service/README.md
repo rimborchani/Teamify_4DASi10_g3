@@ -12,10 +12,10 @@ Créez la base PostgreSQL `ml_db`, copiez `.env.example` en `.env`, puis :
 ```bash
 python manage.py migrate
 python manage.py test groups   # l'utilisateur PostgreSQL doit pouvoir créer une base
-python run_django.py           # avec Eureka ; sinon : python manage.py runserver 8087
+python run_django.py           # avec Eureka ; sinon : python manage.py runserver 8088
 ```
-- Page professeur : http://localhost:8087/generation/
-- Swagger : http://localhost:8087/api/docs/
+- Page professeur : http://localhost:8088/generation/
+- Swagger : http://localhost:8088/api/docs/
 
 Sans les autres services : `python outils/simulateur_services.py` (classe `4DAS10`).
 

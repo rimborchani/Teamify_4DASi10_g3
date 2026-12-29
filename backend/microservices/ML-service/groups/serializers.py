@@ -7,7 +7,7 @@ from .models import Generation, Groupe, Membre
 class CritereSerializer(serializers.Serializer):
     critere = serializers.ChoiceField(choices=list(cat.CRITERES))
     choix = serializers.CharField(
-        help_text="'__toutes__', une catégorie (voir GET /api/ml/criteria) ou '__saisie__'")
+        help_text="'toutes', une catégorie (voir GET /api/ml/criteria) ou 'saisie'")
     saisie = serializers.CharField(required=False, allow_blank=True, default="")
 
     def validate(self, data):
@@ -24,7 +24,7 @@ class CritereSerializer(serializers.Serializer):
 
 class DemandeGenerationSerializer(serializers.Serializer):
     idClasse = serializers.CharField(max_length=50)
-    idCours = serializers.IntegerField(required=False, allow_null=True, default=None)
+    idCours = serializers.CharField(max_length=50, required=False, allow_null=True, default=None)
     cours = serializers.CharField(max_length=150)
     tailleMin = serializers.IntegerField(min_value=2, default=3)
     tailleCible = serializers.IntegerField(min_value=2, default=4)
@@ -39,7 +39,7 @@ class DemandeGenerationSerializer(serializers.Serializer):
 
 class ResultatSerializer(serializers.ModelSerializer):
     idClasse = serializers.CharField(source="id_classe")
-    idCours = serializers.IntegerField(source="id_cours", allow_null=True)
+    idCours = serializers.CharField(source="id_cours", allow_null=True)
     nombreEtudiants = serializers.IntegerField(source="nombre_etudiants")
     nombreGroupes = serializers.IntegerField(source="nombre_groupes")
     scoreEquilibre = serializers.FloatField(source="score_equilibre")
@@ -74,7 +74,7 @@ class ErreurSerializer(serializers.Serializer):
 
 
 class CoursSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
+    id = serializers.CharField()
     code = serializers.CharField()
     name = serializers.CharField()
     description = serializers.CharField(allow_null=True, required=False)

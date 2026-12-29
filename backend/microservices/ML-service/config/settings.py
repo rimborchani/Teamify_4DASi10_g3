@@ -12,12 +12,11 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
-SECRET_KEY = 'django-insecure-n#z1$8t!*nyu*y()z+h8_$j-+(x6wcu)2tj23tr&cq17nhbh2e'
+SECRET_KEY = os.getenv('SECRET_KEY', 'dev-only-key')
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 # Application definition
 
