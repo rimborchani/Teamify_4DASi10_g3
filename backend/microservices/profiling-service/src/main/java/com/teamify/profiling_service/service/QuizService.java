@@ -1,4 +1,3 @@
-/*
 package com.teamify.profiling_service.service;
 
 import com.teamify.profiling_service.dto.Dto.QuestionRequest;
@@ -36,9 +35,7 @@ public class QuizService {
     private final EtudiantRepository etudiantRepository;
     private final CompetenceRepository competenceRepository;
 
-    */
-/** L'enseignant crée une évaluation pour un étudiant, liée aux compétences à certifier. *//*
-
+    /** L'enseignant crée une évaluation pour un étudiant, liée aux compétences à certifier. */
     @Transactional
     public QuizResponse creer(UUID enseignantId, QuizCreateRequest req) {
         Enseignant enseignant = enseignantRepository.findById(enseignantId)
@@ -74,9 +71,7 @@ public class QuizService {
         return Mapper.quiz(quizRepository.save(quiz));
     }
 
-    */
-/** Quiz d'un étudiant (les bonnes réponses ne sont jamais renvoyées). *//*
-
+    /** Quiz d'un étudiant (les bonnes réponses ne sont jamais renvoyées). */
     @Transactional(readOnly = true)
     public List<QuizResponse> quizDeLEtudiant(UUID etudiantId) {
         if (!etudiantRepository.existsById(etudiantId)) {
@@ -85,9 +80,7 @@ public class QuizService {
         return quizRepository.findByEtudiantId(etudiantId).stream().map(Mapper::quiz).toList();
     }
 
-    */
-/** L'étudiant passe le quiz : le score (sur 20) est calculé automatiquement. *//*
-
+    /** L'étudiant passe le quiz : le score (sur 20) est calculé automatiquement. */
     @Transactional
     public QuizResponse soumettre(UUID quizId, SoumissionRequest req) {
         QuizEvaluation quiz = trouver(quizId);
@@ -121,9 +114,7 @@ public class QuizService {
                 .stream().map(Mapper::quiz).toList();
     }
 
-    */
-/** L'enseignant valide ou refuse : si validé, les compétences liées deviennent certifiées. *//*
-
+    /** L'enseignant valide ou refuse : si validé, les compétences liées deviennent certifiées. */
     @Transactional
     public QuizResponse valider(UUID quizId, ValidationRequest req) {
         QuizEvaluation quiz = trouver(quizId);
@@ -147,4 +138,3 @@ public class QuizService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz introuvable"));
     }
 }
-*/
