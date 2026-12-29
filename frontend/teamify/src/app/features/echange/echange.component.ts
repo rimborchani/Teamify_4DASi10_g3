@@ -387,10 +387,18 @@ export class EchangeComponent {
 
     // NOM DE L'ÉTUDIANT
 
-    nomDe(id: string | null) {
-        const e = this.etudiants().find(x => x.id === id);
+    nomDe(id: string | null): string {
+        if (!id) {
+            return '…';
+        }
 
-        return e ? `${e.prenom} ${e.nom}` : '…';
+        const etudiant = this.etudiants().find(
+            etudiant => etudiant.id === id
+        );
+
+        return etudiant
+            ? `${etudiant.prenom} ${etudiant.nom}`
+            : '…';
     }
 
     // PARTENAIRE
