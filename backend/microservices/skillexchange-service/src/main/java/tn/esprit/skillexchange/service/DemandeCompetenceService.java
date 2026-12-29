@@ -41,8 +41,12 @@ public class DemandeCompetenceService {
             profilingClient.findById(id);
         } catch (FeignException.NotFound e) {      // unknown student
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
-        } catch (FeignException e) {               // profiling down or other error
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Profiling unavailable");
+        } catch (FeignException e) {
+            e.printStackTrace();
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Profiling unavailable: " + e.getMessage()
+            );
         }
     }
 
