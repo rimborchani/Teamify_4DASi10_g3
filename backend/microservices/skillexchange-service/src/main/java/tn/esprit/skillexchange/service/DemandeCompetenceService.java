@@ -25,6 +25,15 @@ public class DemandeCompetenceService {
 
     public DemandeCompetence create(DemandeCompetence demande) {
         verifierEtudiant(demande.getIdEtudiant());
+        String veut = demande.getCompetenceRecherchee();
+        String offre = demande.getCompetenceProposee();
+        if (veut == null || offre == null || veut.equalsIgnoreCase(offre))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose two different skills");
+        if (repository.findByIdEtudiant(demande.getIdEtudiant()).stream().anyMatch(d ->
+                (d.getStatut() == StatutDemande.OUVERTE || d.getStatut() == StatutDemande.APPARIEE)
+                        && d.getCompetenceRecherchee().equalsIgnoreCase(veut)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Demande already exists");
+
         demande.setId(null);
         demande.setStatut(StatutDemande.OUVERTE);
         demande.setDateCreation(LocalDateTime.now());
