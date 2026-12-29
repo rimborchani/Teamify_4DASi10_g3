@@ -10,3 +10,5 @@ numpy
 scikit-learn==1.6.1
 joblib
 openpyxl
+pika>=1.3,<2
+gunicorn
