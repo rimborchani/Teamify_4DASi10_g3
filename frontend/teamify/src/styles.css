@@ -1,0 +1,17 @@
+:root { --fond: #1c1011; --board: #25282a; --craie: #f4f1ea; --rouge: #ff5a5f; --trait: #f4f1ea55; --cadre: #6e1f24; }
+:root[data-theme='clair'] { --fond: #f6e9e8; --board: #fffdfa; --craie: #33191b; --rouge: #c1121f; --trait: #33191b44; --cadre: #c1121f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--craie); font: 1.15rem 'Patrick Hand', cursive; transition: background .4s, color .4s; }
+h1, h2, h3 { font-family: Schoolbell, cursive; font-weight: 400; }
+h2 { margin-top: 0; border-bottom: 3px solid var(--rouge); display: inline-block; }
+/* tableau noir : cadre + poussière de craie */
+.tableau { background: radial-gradient(ellipse at 20% 30%, #ffffff0d, transparent 50%), radial-gradient(ellipse at 80% 75%, #ffffff0a, transparent 45%), var(--board);
+  border: 10px solid var(--cadre); border-radius: 10px; box-shadow: inset 0 0 40px #0004, 0 6px 20px #0005; padding: 1.5rem; transition: background-color .4s, border-color .4s; }
+input { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 2px solid var(--trait); padding: .3rem; outline: 0; }
+input:focus { border-color: var(--rouge); }
+.btn { font: inherit; background: var(--rouge); color: #fff; border: 0; border-radius: 8px; padding: .5rem 1.4rem; cursor: pointer; transition: transform .2s; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:disabled { opacity: .4; cursor: default; }
+router-outlet + * { display: block; animation: apparition .35s ease; }
+@keyframes apparition { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

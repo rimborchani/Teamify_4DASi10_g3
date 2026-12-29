@@ -11,11 +11,11 @@ class GroupsConfig(AppConfig):
             from py_eureka_client import eureka_client
 
             eureka_client.init(
-                eureka_server="http://localhost:8765/eureka",
+                eureka_server="http://localhost:8761/eureka",
                 app_name="ML-SERVICE",
                 instance_host="localhost",
                 instance_ip="127.0.0.1",
-                instance_port=8087
+                instance_port=8088
             )
 
             print("ML-SERVICE enregistré auprès de Eureka")
