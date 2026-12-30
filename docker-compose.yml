@@ -1,0 +1,16 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.3-management
+    container_name: myproject-rabbitmq
+    hostname: myproject-rabbitmq
+    ports:
+      - "5672:5672"     # your application
+      - "15672:15672"   # web console
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbit
+      RABBITMQ_DEFAULT_PASS: rabbit
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq   # keeps your data
+
+volumes:
+  rabbitmq-data:

@@ -1,4 +1,3 @@
-/*
 package com.teamify.profiling_service.service;
 
 import com.teamify.profiling_service.dto.Dto.AffectationRequest;
@@ -43,12 +42,10 @@ public class AdminService {
 
     // ---------- Import CSV des étudiants ----------
 
-    */
-/**
+    /**
      * En-tête attendu : email;nom;prenom;identifiant;gpa (séparateur ; ou ,).
      * Les lignes invalides sont rejetées et listées dans le rapport, les autres sont importées.
-     *//*
-
+     */
     @Transactional
     public ImportReport importerEtudiants(MultipartFile fichier) {
         if (fichier == null || fichier.isEmpty()) {
@@ -169,9 +166,7 @@ public class AdminService {
         return Mapper.enseignant(enseignantRepository.save(e));
     }
 
-    */
-/** L'administrateur affecte (ou change) le module et les classes d'un enseignant. *//*
-
+    /** L'administrateur affecte (ou change) le module et les classes d'un enseignant. */
     @Transactional
     public EnseignantResponse affecter(UUID enseignantId, AffectationRequest req) {
         Enseignant e = enseignantRepository.findById(enseignantId)
@@ -196,4 +191,3 @@ public class AdminService {
         return utilisateurRepository.findAll().stream().map(Mapper::utilisateur).toList();
     }
 }
-*/

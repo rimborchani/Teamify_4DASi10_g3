@@ -1,19 +1,13 @@
 package com.reboistn.coursegroup.dto;
 
-import com.reboistn.coursegroup.entity.Course;
-import java.time.LocalDateTime;
+import com.reboistn.coursegroup.entity.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.time.*;
+import java.util.*;
 
-public record CourseResponse(
-        Long id,
-        String code,
-        String name,
-        String description,
-        String level,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt) {
-
-    public static CourseResponse from(Course c) {
-        return new CourseResponse(c.getId(), c.getCode(), c.getName(), c.getDescription(),
-                c.getLevel(), c.getCreatedAt(), c.getUpdatedAt());
+public record CourseResponse(UUID id, String code, String nom, String enseignantId) {
+    public static CourseResponse from(Course e) {
+        return new CourseResponse(e.getId(), e.getCode(), e.getNom(), e.getEnseignantId());
     }
 }
