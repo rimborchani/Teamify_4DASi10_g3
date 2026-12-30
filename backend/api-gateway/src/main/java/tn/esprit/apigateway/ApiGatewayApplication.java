@@ -1,4 +1,3 @@
-
 package tn.esprit.apigateway;
 
 import config.LoadBalancerConfig;
@@ -23,7 +22,6 @@ import org.springframework.context.annotation.Bean;
                 configuration = LoadBalancerConfig.class
         )
 })
-
 public class ApiGatewayApplication {
 
     public static void main(String[] args) {
@@ -33,30 +31,36 @@ public class ApiGatewayApplication {
     @Bean
     public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
+                // SkillExchange
                 .route("skillexchange", r -> r.path("/api/skills/**")
                         .uri("lb://skillexchange-service"))
                 .route("skillexchange-docs", r -> r.path("/skillexchange/v3/api-docs")
                         .filters(f -> f.rewritePath("/skillexchange/v3/api-docs", "/v3/api-docs"))
                         .uri("lb://skillexchange-service"))
 
-                // NEW: profiling endpoints
-                .route("profiling", r -> r.path("/api/etudiants/**")
+                // Profiling: Origin is removed to avoid the 403 from its CORS rules
+                .route("profiling", r -> r.path("/api/auth/**", "/api/etudiants/**", "/api/admin/**")
+                        .filters(f -> f.removeRequestHeader("Origin"))
                         .uri("lb://profiling-service"))
-                // NEW: profiling Swagger docs
                 .route("profiling-docs", r -> r.path("/profiling/v3/api-docs")
                         .filters(f -> f.rewritePath("/profiling/v3/api-docs", "/v3/api-docs"))
                         .uri("lb://profiling-service"))
 
-                // Route ML-service
+                // Courses and groups
+                .route("course-groups", r -> r.path("/api/courses/**", "/api/groups/**")
+                        .uri("lb://course-group-service"))
+
+                // ML-service
                 .route("ml-service", r -> r.path("/api/ml/**")
                         .uri("lb://ML-SERVICE"))
-
-                // Documentation Swagger ML-service
                 .route("ml-service-docs", r -> r.path("/ml/v3/api-docs")
-                        .filters(f -> f.rewritePath(
-                                "/ml/v3/api-docs", "/api/schema/"))
+                        .filters(f -> f.rewritePath("/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
+
+
+                .route("analytics", r -> r.path("/analytics/**")
+                        .filters(f -> f.removeRequestHeader("Origin"))
+                        .uri("lb://analytics-service"))
                 .build();
     }
 }
-
