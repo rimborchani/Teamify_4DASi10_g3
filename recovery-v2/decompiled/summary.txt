@@ -1,0 +1,2 @@
+Summary for ..\gamification-classes.jar
+Decompiled with CFR 0.152
