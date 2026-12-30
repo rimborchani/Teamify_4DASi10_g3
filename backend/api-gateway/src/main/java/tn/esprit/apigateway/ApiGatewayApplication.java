@@ -56,7 +56,26 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath(
                                 "/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
+                // Gamification API
+                .route("gamification", r -> r
+                        .path("/api/gamification/**")
+                        .filters(f -> f.rewritePath(
+                                "/api/gamification/(?<segment>.*)",
+                                "/api/${segment}"
+                        ))
+                        .uri("lb://GAMIFICATION-SERVICE"))
+
+                // Swagger Gamification
+                .route("gamification-docs", r -> r
+                        .path("/gamification/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/gamification/v3/api-docs",
+                                "/v3/api-docs"
+                        ))
+                        .uri("lb://GAMIFICATION-SERVICE"))
+
                 .build();
+
     }
 }
 
