@@ -5,7 +5,7 @@ import java.time.*;
 import java.util.*;
 
 @Entity
-@Table(name = "cours")
+@Table(name = "courses_uuid")
 public class Course {
 
     @Id @GeneratedValue(strategy = GenerationType.UUID)

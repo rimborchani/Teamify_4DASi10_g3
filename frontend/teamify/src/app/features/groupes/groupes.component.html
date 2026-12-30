@@ -1,0 +1,375 @@
+
+<header class="entete">
+    <h2>Gestion des groupes</h2>
+    <p>
+        {{ classes().length }} classe(s),
+        {{ projets().length }} projet(s),
+        {{ demandes().length }} demande(s)
+    </p>
+</header>
+
+<nav>
+    <button class="btn"
+            [disabled]="onglet() === 'classes'"
+            (click)="onglet.set('classes')">
+        1. Cours et classes
+    </button>
+
+    <button class="btn"
+            [disabled]="onglet() === 'projets'"
+            (click)="onglet.set('projets')">
+        2. Projets
+    </button>
+
+    <button class="btn"
+            [disabled]="onglet() === 'groupes'"
+            (click)="onglet.set('groupes')">
+        3. Équipes
+    </button>
+</nav>
+
+@if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+@switch (onglet()) {
+
+    <!-- COURS ET CLASSES -->
+    @case ('classes') {
+
+        <section class="tableau">
+            <h3>Nouveau cours</h3>
+
+            <input placeholder="Code" [(ngModel)]="c.code">
+            <input placeholder="Nom du cours" [(ngModel)]="c.nom">
+            <input placeholder="ID enseignant" [(ngModel)]="c.enseignantId">
+
+            <button class="btn" (click)="ajouter('courses', c)">
+                Ajouter le cours
+            </button>
+
+            <h3>Liste des cours</h3>
+
+            <ul>
+                @for (x of cours(); track x.id) {
+                    <li>
+                        {{ x.code }} - {{ x.nom }}
+                        <button class="btn"
+                                (click)="supprimer('courses/' + x.id)">
+                            Supprimer
+                        </button>
+                    </li>
+                } @empty {
+                    <li>Aucun cours enregistré.</li>
+                }
+            </ul>
+
+            <h3>Nouvelle classe</h3>
+
+            <input placeholder="Nom de la classe" [(ngModel)]="cl.nom">
+
+            <input
+                    placeholder="Année universitaire"
+                    [(ngModel)]="cl.anneeUniversitaire">
+
+            <select [(ngModel)]="cl.courseId">
+                <option value="">Choisir un cours...</option>
+                @for (x of cours(); track x.id) {
+                    <option [value]="x.id">{{ x.nom }}</option>
+                }
+            </select>
+
+            <button class="btn"
+                    (click)="ajouter('courses/classes', cl)">
+                Ajouter la classe
+            </button>
+        </section>
+
+        <div class="grille">
+            @for (x of classes(); track x.id) {
+                <section class="tableau">
+                    <h3>
+                        {{ x.nom }} ({{ x.anneeUniversitaire }})
+                    </h3>
+
+                    <p>Étudiants inscrits : {{ x.etudiantIds.length }}</p>
+
+                    <ul>
+                        @for (e of x.etudiantIds; track e) {
+                            <li>
+                                <span>{{ nom(e) }}</span>
+
+                                <button class="btn"
+                                        (click)="supprimer(
+                    'courses/classes/' + x.id + '/etudiants/' + e
+                  )">
+                                    Retirer
+                                </button>
+                            </li>
+                        } @empty {
+                            <li>Aucun étudiant inscrit.</li>
+                        }
+                    </ul>
+
+                    <select #idEtudiant>
+                        <option value="">Choisir un étudiant...</option>
+                        @for (e of nonInscrits(x); track e.id) {
+                            <option [value]="e.id">
+                                {{ e.prenom }} {{ e.nom }}
+                            </option>
+                        }
+                    </select>
+
+                    <button class="btn"
+                            (click)="ajouter(
+              'courses/classes/' + x.id + '/etudiants',
+              { idEtudiant: idEtudiant.value }
+            )"
+                            [disabled]="!idEtudiant.value">
+                        Inscrire
+                    </button>
+
+                    <button class="btn"
+                            (click)="supprimer('courses/classes/' + x.id)">
+                        Supprimer la classe
+                    </button>
+                </section>
+            } @empty {
+                <p>Aucune classe enregistrée.</p>
+            }
+        </div>
+    }
+
+    <!-- PROJETS -->
+    @case ('projets') {
+
+        <section class="tableau">
+            <h3>Nouveau projet</h3>
+
+            <input placeholder="Titre du projet" [(ngModel)]="p.titre">
+
+            <label>
+                Date limite
+                <input type="date" [(ngModel)]="p.dateLimite">
+            </label>
+
+            <label>
+                Taille minimale
+                <input type="number" min="1"
+                       [(ngModel)]="p.tailleEquipeMin">
+            </label>
+
+            <label>
+                Taille maximale
+                <input type="number" min="1"
+                       [(ngModel)]="p.tailleEquipeMax">
+            </label>
+
+            <select [(ngModel)]="p.classeId">
+                <option value="">Choisir une classe...</option>
+                @for (x of classes(); track x.id) {
+                    <option [value]="x.id">{{ x.nom }}</option>
+                }
+            </select>
+
+            <button class="btn"
+                    (click)="ajouter('courses/projets', p)">
+                Ajouter le projet
+            </button>
+        </section>
+
+        @for (x of projets(); track x.id) {
+            <section class="tableau">
+                <h3>{{ x.titre }}</h3>
+
+                <p>
+                    Date limite : {{ x.dateLimite }}
+                </p>
+
+                <p>
+                    Taille des équipes :
+                    {{ x.tailleEquipeMin }} à {{ x.tailleEquipeMax }} étudiants
+                </p>
+
+                <p>
+                    Classe :
+                    {{ classeNom(x.classeId) }}
+                </p>
+
+                <button class="btn"
+                        (click)="supprimer('courses/projets/' + x.id)">
+                    Supprimer le projet
+                </button>
+            </section>
+        } @empty {
+            <p>Aucun projet enregistré.</p>
+        }
+    }
+
+    <!-- GROUPES ET EQUIPES -->
+    @case ('groupes') {
+
+        <section class="tableau">
+            <h3>Nouvelle demande de constitution d'équipe</h3>
+
+            <select [(ngModel)]="d.projetId">
+                <option value="">Choisir un projet...</option>
+
+                @for (x of projets(); track x.id) {
+                    <option [value]="x.id">{{ x.titre }}</option>
+                }
+            </select>
+
+            <input
+                    placeholder="Nom ou identifiant du demandeur"
+                    [(ngModel)]="d.demandeur">
+
+            <button class="btn"
+                    (click)="ajouter('groups/demandes', d)">
+                Créer la demande
+            </button>
+        </section>
+
+        @for (x of demandes(); track x.id) {
+
+            <section class="tableau">
+
+                <h3>
+                    {{ projet(x.projetId)?.titre ?? x.projetId }}
+                    : {{ x.demandeur }}
+                </h3>
+
+                <p>Statut : {{ x.statut }}</p>
+
+                @if (x.statut === 'EN_ATTENTE') {
+
+                    <button class="btn"
+                            (click)="ajouter('groups/demandes/' + x.id + '/soumettre')">
+                        Soumettre la demande
+                    </button>
+
+                    <button class="btn"
+                            (click)="supprimer('groups/demandes/' + x.id)">
+                        Supprimer la demande
+                    </button>
+
+                } @else {
+
+                    <button class="btn" (click)="generer(x)">
+                        Générer une répartition
+                    </button>
+
+                }
+
+                @for (v of versionsDe(x.id); track v.id) {
+
+                    <h3>
+                        Version {{ v.numeroVersion }} : {{ v.statut }}
+                    </h3>
+
+                    <div class="grille">
+
+                        @for (e of v.equipes; track e.id) {
+
+                            <div class="equipe">
+
+                                <strong>{{ e.nom }}</strong>
+
+                                <ul>
+                                    @for (s of e.etudiantIds; track s) {
+                                        <li>
+                                            <span>{{ nom(s) }}</span>
+
+                                            @if (v.statut === 'BROUILLON') {
+
+                                                <select #cible
+                                                        (change)="deplacer(v, e, s, cible.value)">
+
+                                                    <option value="">Déplacer...</option>
+
+                                                    @for (o of v.equipes; track o.id) {
+                                                        @if (o.id !== e.id) {
+                                                            <option [value]="o.id">
+                                                                {{ o.nom }}
+                                                            </option>
+                                                        }
+                                                    }
+
+                                                </select>
+                                            }
+                                        </li>
+                                    } @empty {
+                                        <li>Aucun étudiant dans cette équipe.</li>
+                                    }
+                                </ul>
+
+                                @if (v.statut === 'BROUILLON') {
+
+                                    <select #libre
+                                            (change)="ajouter('groups/affectations', {
+                      idEquipe: e.id,
+                      idEtudiant: libre.value
+                    })">
+
+                                        <option value="" disabled selected>
+                                            Affecter un étudiant...
+                                        </option>
+
+                                        @for (s of libres(x, v); track s) {
+                                            <option [value]="s">{{ nom(s) }}</option>
+                                        }
+
+                                    </select>
+
+                                    <button class="btn"
+                                            (click)="supprimer('groups/equipes/' + e.id)">
+                                        Supprimer l'équipe
+                                    </button>
+                                }
+
+                            </div>
+                        }
+
+                    </div>
+
+                    @if (v.statut === 'BROUILLON') {
+
+                        <div class="actions-equipe">
+                            <input #nomEquipe placeholder="Nom de l'équipe">
+
+                            <button class="btn"
+                                    (click)="ajouter('groups/equipes', {
+                  versionId: v.id,
+                  nom: nomEquipe.value
+                })">
+                                Ajouter une équipe
+                            </button>
+
+                            <button class="btn"
+                                    (click)="ajouter('groups/versions/' + v.id + '/valider')">
+                                Valider la version
+                            </button>
+
+                            <button class="btn"
+                                    (click)="supprimer('groups/versions/' + v.id)">
+                                Supprimer la version
+                            </button>
+                        </div>
+                    }
+
+                    @if (v.statut === 'VALIDEE') {
+                        <button class="btn"
+                                (click)="ajouter('groups/versions/' + v.id + '/publier')">
+                            Publier les équipes
+                        </button>
+                    }
+
+                }
+
+            </section>
+
+        } @empty {
+            <p>Aucune demande de constitution d'équipe.</p>
+        }
+    }
+}

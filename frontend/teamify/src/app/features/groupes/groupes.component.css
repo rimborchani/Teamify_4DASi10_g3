@@ -1,0 +1,138 @@
+
+:host {
+    display: block;
+    max-width: 70rem;
+    margin: 0 auto;
+}
+
+.entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    border-bottom: 2px dashed var(--trait);
+    padding-bottom: .75rem;
+}
+
+nav .btn {
+    background: transparent;
+    color: var(--craie);
+    border: 2px solid var(--rouge);
+}
+
+nav .btn:disabled {
+    opacity: 1;
+    background: var(--rouge);
+    color: #fff;
+}
+
+section {
+    margin: 1.25rem 0;
+}
+
+h3 {
+    margin: .5rem 0;
+    color: var(--rouge);
+}
+
+input,
+select,
+button,
+label {
+    margin: .25rem;
+    max-width: 100%;
+}
+
+input[type='number'] {
+    width: 4rem;
+}
+
+input,
+select {
+    font: inherit;
+    color: var(--craie);
+    background: var(--board);
+    border: 2px solid var(--trait);
+    border-radius: 8px;
+    padding: .4rem;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+select {
+    min-height: 2.2rem;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .35rem 0;
+    border-bottom: 1px dashed var(--trait);
+}
+
+li .btn {
+    padding: .1rem .7rem;
+}
+
+.grille {
+    display: grid;
+    grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(18rem, 100%), 1fr)
+  );
+    gap: 1rem;
+}
+
+.grille > section {
+    margin: 0;
+}
+
+.equipe {
+    border: 2px dashed var(--trait);
+    border-radius: 10px;
+    padding: .75rem;
+}
+
+.tableau {
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.actions-equipe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.erreur {
+    border: 2px solid var(--rouge);
+    border-radius: 8px;
+    padding: .6rem 1rem;
+    color: var(--rouge);
+}
