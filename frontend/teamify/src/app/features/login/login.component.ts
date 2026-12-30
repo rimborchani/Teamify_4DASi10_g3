@@ -12,10 +12,11 @@ import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
     <form class="tableau" (ngSubmit)="connecter()">
       <h1>Teamify</h1>
       <p>Apprenez ensemble, partagez vos compétences.</p>
-      <label>E-mail <input type="email" name="email" [(ngModel)]="email" required></label>
-      <label>Mot de passe <input type="password" name="motDePasse" [(ngModel)]="motDePasse" required></label>
-      @if (erreur()) { <p class="erreur">{{ erreur() }}</p> }
+        <label>Nom <input name="nom" [(ngModel)]="nom" required></label>
+        <label>Identifiant <input name="identifiant" [(ngModel)]="identifiant" required></label>
+      @if (erreur()) { <p class="erreur">Identifiants incorrects.</p> }
       <button class="btn">Se connecter</button>
+      
     </form>`,
   styles: `
     :host { display: grid; place-items: center; min-height: 100vh; padding: 1rem; }
@@ -23,22 +24,21 @@ import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
     form { display: flex; flex-direction: column; gap: .8rem; width: min(380px, 100%); animation: apparition .5s ease; }
     h1, p { margin: 0; text-align: center; }
     label { display: flex; flex-direction: column; }
-    .erreur { color: var(--rouge); }`,
+    .erreur { color: var(--rouge); }
+    details { font-size: .9rem; opacity: .8; }`,
 })
 export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
-  email = '';
-  motDePasse = '';
-  erreur = signal('');
-
-  async connecter() {
-    this.erreur.set('');
-    try {
-      await this.auth.login(this.email, this.motDePasse);
-      this.router.navigateByUrl('/profil');
-    } catch (e: any) {
-      this.erreur.set(e.status === 401 ? 'E-mail ou mot de passe incorrect.' : 'Service indisponible.');
+    nom = ''; identifiant = '';
+    erreur = signal(false);
+    async connecter() {
+        this.erreur.set(false);
+        try {
+            if (await this.auth.login(this.nom, this.identifiant)) this.router.navigateByUrl('/profil');
+            else this.erreur.set(true);
+        } catch {
+            this.erreur.set(true);
+        }
     }
-  }
 }
