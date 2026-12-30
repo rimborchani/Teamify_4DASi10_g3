@@ -1,33 +1,24 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-
-export interface Compte { id: string; email: string; nom: string; prenom: string; role: string; }
+import { EtudiantsService } from './etudiants.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-    private http = inject(HttpClient);
+    private profils = inject(EtudiantsService);
 
-    async login(email: string, motDePasse: string): Promise<boolean> {
-        const session = await firstValueFrom(
-            this.http.post<{ jeton: string; utilisateur: Compte }>(
-                '/api/auth/login', { email: email.trim(), motDePasse }));
-        sessionStorage.setItem('jeton', session.jeton);
-        // clé conservée : d'autres pages peuvent la lire
-        sessionStorage.setItem('etudiant', JSON.stringify(session.utilisateur));
-        return true;
+    async login(nom: string, identifiant: string): Promise<boolean> {
+        const n = (t: string) => (t ?? '').trim().toLowerCase();
+        const comptes = await firstValueFrom(this.profils.lister());
+        for (const c of comptes.filter(u => u.role === 'ETUDIANT' && n(u.nom) === n(nom))) {
+            const fiche = await firstValueFrom(this.profils.fiche(c.id));
+            if (n(fiche.identifiant) === n(identifiant)) {
+                sessionStorage.setItem('etudiant', JSON.stringify(c));
+                return true;
+            }
+        }
+        return false;
     }
 
-    entetes() {
-        return new HttpHeaders({ Authorization: `Bearer ${sessionStorage.getItem('jeton')}` });
-    }
-
-    logout() {
-        this.http.post('/api/auth/logout', null, { headers: this.entetes() })
-            .subscribe({ error: () => {} });
-        sessionStorage.removeItem('jeton');
-        sessionStorage.removeItem('etudiant');
-    }
-
-    estConnecte() { return sessionStorage.getItem('jeton') !== null; }
+    logout() { sessionStorage.removeItem('etudiant'); }
+    estConnecte() { return sessionStorage.getItem('etudiant') !== null; }
 }

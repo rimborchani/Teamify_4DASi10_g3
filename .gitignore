@@ -77,3 +77,4 @@ dist/
 /build.gradle
 /settings.gradle
 /HELP.md
+target/
