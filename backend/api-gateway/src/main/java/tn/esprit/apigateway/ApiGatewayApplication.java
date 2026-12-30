@@ -1,4 +1,3 @@
-
 package tn.esprit.apigateway;
 
 import config.LoadBalancerConfig;
@@ -56,7 +55,13 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath(
                                 "/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
-                // Gamification API
+
+                // CourseGroups MS3
+                .route("coursegroups-service", r -> r.path(
+                        "/api/courses/**",
+                        "/api/groups/**"
+                ).uri("lb://COURSE-GROUP-SERVICE"))
+// Gamification API
                 .route("gamification", r -> r
                         .path("/api/gamification/**")
                         .filters(f -> f.rewritePath(
@@ -74,8 +79,13 @@ public class ApiGatewayApplication {
                         ))
                         .uri("lb://GAMIFICATION-SERVICE"))
 
+                // Swagger CourseGroups MS3
+                .route("coursegroups-docs", r -> r.path("/coursegroups/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/coursegroups/v3/api-docs", "/v3/api-docs"))
+                        .uri("lb://COURSE-GROUP-SERVICE"))
+
                 .build();
 
     }
 }
-
