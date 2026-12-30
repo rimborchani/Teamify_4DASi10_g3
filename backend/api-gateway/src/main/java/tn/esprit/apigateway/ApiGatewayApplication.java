@@ -47,6 +47,19 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath("/profiling/v3/api-docs", "/v3/api-docs"))
                         .uri("lb://profiling-service"))
 
+
+                .route("feedback-ms5", r -> r.path(
+                        "/feedback/**",
+                        "/rapport/**",
+                        "/interactionsociale/**"
+                ).uri("lb://MS5"))
+
+
+                .route("feedback-ms5-docs", r -> r.path("/ms5/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/ms5/v3/api-docs", "/v3/api-docs"))
+                        .uri("lb://MS5"))
+
                 // Route ML-service
                 .route("ml-service", r -> r.path("/api/ml/**")
                         .uri("lb://ML-SERVICE"))
@@ -57,6 +70,8 @@ public class ApiGatewayApplication {
                                 "/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
                 .build();
+
+
     }
 }
 
