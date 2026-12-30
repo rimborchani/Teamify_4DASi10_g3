@@ -56,12 +56,7 @@ public class ApiGatewayApplication {
                                 "/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
 
-                // CourseGroups MS3
-                .route("coursegroups-service", r -> r.path(
-                        "/api/courses/**",
-                        "/api/groups/**"
-                ).uri("lb://COURSE-GROUP-SERVICE"))
-// Gamification API
+                // Gamification API
                 .route("gamification", r -> r
                         .path("/api/gamification/**")
                         .filters(f -> f.rewritePath(
@@ -78,6 +73,12 @@ public class ApiGatewayApplication {
                                 "/v3/api-docs"
                         ))
                         .uri("lb://GAMIFICATION-SERVICE"))
+
+                // CourseGroups MS3
+                .route("coursegroups-service", r -> r.path(
+                        "/api/courses/**",
+                        "/api/groups/**"
+                ).uri("lb://COURSE-GROUP-SERVICE"))
 
                 // Swagger CourseGroups MS3
                 .route("coursegroups-docs", r -> r.path("/coursegroups/v3/api-docs")
