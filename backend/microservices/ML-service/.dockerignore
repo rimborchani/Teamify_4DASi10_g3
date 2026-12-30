@@ -3,3 +3,6 @@ venv/
 .venv/
 **/__pycache__/
 .git/
+gamification.log
+ms3.log
+run_local.py
