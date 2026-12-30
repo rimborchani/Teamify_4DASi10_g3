@@ -9,4 +9,5 @@ public interface DemandeCompetenceRepository extends JpaRepository<DemandeCompet
     // all requests of one student
     List<DemandeCompetence> findByIdEtudiant(UUID idEtudiant);
     List<DemandeCompetence> findByStatut(StatutDemande statut);
+
 }

@@ -1,4 +1,3 @@
-
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, forkJoin, of } from 'rxjs';
@@ -98,6 +97,9 @@ import { HistoriqueComponent } from './historique.component';
             <br>
 
             Partenaire : {{ nomDe(partenaire(m)) }}
+            @if (equipeCommune(partenaire(m)); as equipe) {
+              <br><b class="coequipier">★ Votre coéquipier ({{ equipe }}) : prioritaire</b>
+            }
             <br>
 
             @if (m.statut === 'PROPOSE') {
@@ -318,6 +320,10 @@ import { HistoriqueComponent } from './historique.component';
       color: var(--rouge);
     }
 
+    .coequipier {
+      color: var(--rouge);
+    }
+
     .info {
       animation: apparition .4s ease;
     }
@@ -339,6 +345,17 @@ export class EchangeComponent {
     appariements = signal<Appariement[]>([]);
     sessions = signal<Session[]>([]);
     quiz = signal<Quiz[]>([]);
+    equipes = signal<{ affectations: { idEtudiant: string; idEquipe: string; nomEquipe: string }[] }[]>([]);
+
+    equipeCommune(id: string): string | null {
+        for (const e of this.equipes()) {
+            const mien = e.affectations.find(a => a.idEtudiant === this.moi());
+            if (mien && e.affectations.some(a => a.idEtudiant === id && a.idEquipe === mien.idEquipe)) {
+                return mien.nomEquipe;
+            }
+        }
+        return null;
+    }
 
     miennes = signal<string[]>([]);
     questions = signal<Question[]>([]);
@@ -469,6 +486,11 @@ export class EchangeComponent {
         this.lire(
             this.api.quiz(),
             v => this.quiz.set(v)
+        );
+
+        this.lire(
+            this.api.equipes(),
+            v => this.equipes.set(v)
         );
 
         this.chargerCompetences();

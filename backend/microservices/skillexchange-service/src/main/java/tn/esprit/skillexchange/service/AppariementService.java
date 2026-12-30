@@ -9,7 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.skillexchange.entity.*;
 import tn.esprit.skillexchange.enums.*;
 import tn.esprit.skillexchange.repository.*;
-
+import tn.esprit.skillexchange.messaging.AffectationsConsumer;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -22,7 +22,7 @@ public class AppariementService {
 
     private final AppariementRepository appariementRepository;
     private final DemandeCompetenceRepository demandeRepository;
-
+    private final AffectationsConsumer teams;
     // Find all matches
     public List<Appariement> findAll() {
         return appariementRepository.findAll();
@@ -40,7 +40,10 @@ public class AppariementService {
 
                 .filter(a -> score(nouvelle, a) > 0)
 
-                .max(Comparator.comparingDouble(a -> score(nouvelle, a)))
+                .max(Comparator
+                        .<DemandeCompetence, Boolean>comparing(a ->
+                                teams.sameTeam(nouvelle.getIdEtudiant(), a.getIdEtudiant()))
+                        .thenComparingDouble(a -> score(nouvelle, a)))
 
                 .ifPresent(a -> creer(nouvelle, a));
     }

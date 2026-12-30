@@ -13,6 +13,7 @@ const API = '/api/skills';
 
 @Injectable({ providedIn: 'root' })
 export class EchangeService {
+    equipes = () => this.http.get<{ affectations: { idEtudiant: string; idEquipe: string; nomEquipe: string }[] }[]>(`${API}/affectations`);
     private http = inject(HttpClient);
     demandes = () => this.http.get<Demande[]>(`${API}/demandes`);
     appariements = () => this.http.get<Appariement[]>(`${API}/appariements`);
