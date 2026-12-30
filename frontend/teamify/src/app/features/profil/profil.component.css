@@ -1,0 +1,21 @@
+/* Couleurs dérivées du texte courant : compatible thème clair et sombre.
+   Remplacez --accent par la variable de styles.css si son nom diffère. */
+:host { display: block; --rouge: var(--accent, #ff5a65); --trait: color-mix(in srgb, currentColor 18%, transparent); }
+.titre { display: inline-block; margin: 0 0 2rem; border-bottom: 3px solid var(--rouge); }
+h2, h3, p { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.identite { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding: 1.5rem; border: 2px dashed var(--rouge); border-radius: 10px; }
+.avatar { width: 7rem; height: 7rem; border-radius: 50%; border: 3px solid var(--rouge); object-fit: cover; display: grid; place-items: center; font-size: 2.2rem; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.carte { padding: 1.25rem; border: 1px solid var(--trait); border-radius: 10px; }
+.large { grid-column: 1 / -1; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .6rem 1.5rem; margin: 0; }
+dt { opacity: .7; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: .1rem .6rem; margin-right: .4rem; border: 1px solid var(--trait); border-radius: 6px; }
+.certifiee { border-color: var(--rouge); color: var(--rouge); }
+.competences { list-style: none; margin: 0; padding: 0; }
+.competences li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--trait); }
+.competences strong { flex: 1 1 10rem; }
+.niveau i { display: inline-block; width: 1.4rem; height: .5rem; margin-right: .25rem; border-radius: 3px; background: var(--trait); }
+.niveau i.plein { background: var(--rouge); }
+button { font: inherit; color: inherit; background: none; border: 2px dashed var(--rouge); border-radius: 8px; padding: .4rem 1rem; cursor: pointer; }

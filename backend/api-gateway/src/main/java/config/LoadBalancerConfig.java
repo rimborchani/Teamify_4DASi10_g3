@@ -15,14 +15,13 @@ public class LoadBalancerConfig {
 // sinon elle s'appliquerait à tous les services.
 
 
-        @Bean
-        ReactorLoadBalancer<ServiceInstance> randomLoadBalancer(
-                Environment environment,
-                LoadBalancerClientFactory loadBalancerClientFactory) {
-            String name = environment.getProperty(LoadBalancerClientFactory.PROPERTY_NAME);
-            return new RandomLoadBalancer(
-                    loadBalancerClientFactory.getLazyProvider(name, ServiceInstanceListSupplier.class),
-                    name);
-        }
+    @Bean
+    ReactorLoadBalancer<ServiceInstance> randomLoadBalancer(
+            Environment environment,
+            LoadBalancerClientFactory loadBalancerClientFactory) {
+        String name = environment.getProperty(LoadBalancerClientFactory.PROPERTY_NAME);
+        return new RandomLoadBalancer(
+                loadBalancerClientFactory.getLazyProvider(name, ServiceInstanceListSupplier.class),
+                name);
     }
-
+}
