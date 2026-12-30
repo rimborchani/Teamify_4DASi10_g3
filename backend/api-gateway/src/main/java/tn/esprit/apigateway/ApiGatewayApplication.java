@@ -56,7 +56,21 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath(
                                 "/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
+
+                // CourseGroups MS3
+                .route("coursegroups-service", r -> r.path(
+                        "/api/courses/**",
+                        "/api/groups/**"
+                ).uri("lb://COURSE-GROUP-SERVICE"))
+
+                // Swagger CourseGroups MS3
+                .route("coursegroups-docs", r -> r.path("/coursegroups/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/coursegroups/v3/api-docs", "/v3/api-docs"))
+                        .uri("lb://COURSE-GROUP-SERVICE"))
+
                 .build();
+
     }
 }
 
