@@ -57,6 +57,7 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath("/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
 
+                
 
                 .route("analytics", r -> r.path("/analytics/**")
                         .filters(f -> f.removeRequestHeader("Origin"))
