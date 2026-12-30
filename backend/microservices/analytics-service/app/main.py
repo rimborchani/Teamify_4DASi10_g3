@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-
+from app import messaging
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import RedirectResponse
 
@@ -15,6 +15,7 @@ PREFIX = settings.api_prefix
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
+    messaging.demarrer()
     await eureka.register()
     yield
     await eureka.unregister()
@@ -47,6 +48,11 @@ for module in (events, students, groups, comparisons, dashboard):
 def health():
     return {"status": "UP"}
 
+@api.get("/affectations")
+def affectations_recues():
+    from sqlalchemy.orm import Session
+    with Session(engine) as db:
+        return db.query(messaging.AffectationRecue).all()
 
 app.include_router(api)
 
