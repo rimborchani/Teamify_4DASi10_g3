@@ -3,7 +3,7 @@ from django.db import models
 
 class Generation(models.Model):
     id_classe = models.CharField(max_length=50, db_index=True)
-    id_cours = models.BigIntegerField(null=True, blank=True)
+    id_cours = models.CharField(max_length=50, null=True, blank=True)
     cours = models.CharField(max_length=150)
     criteres = models.JSONField()
     candidats = models.JSONField()

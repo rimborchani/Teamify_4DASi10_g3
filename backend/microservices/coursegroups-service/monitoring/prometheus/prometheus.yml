@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'coursegroups-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ms3Container:8085']
