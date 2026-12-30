@@ -1,6 +1,5 @@
 package tn.esprit.ms5.entity;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "rapport")
@@ -15,18 +15,17 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+public class Rapport {
 
-public class Rapport
-{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idReport;
 
-    @Column
-    private Long studentId;
+    @Column(nullable = false)
+    private UUID studentId;
 
-    @Column
-    private Long groupId;
+    @Column(nullable = false)
+    private UUID groupId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -35,21 +34,24 @@ public class Rapport
     @Column(length = 1000)
     private String description;
 
-    @Column
+    @Column(
+            name = "reported_content_id",
+            insertable = false,
+            updatable = false
+    )
     private Long reportedContentId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ReportStatus status;
 
-    @Column
-    private Long moderatorId;
+    private UUID moderatorId;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    @ManyToOne
-    @JoinColumn(name = "interaction_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_content_id")
     private InteractionSociale interactionSociale;
 
 }

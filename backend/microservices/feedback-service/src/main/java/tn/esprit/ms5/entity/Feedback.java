@@ -8,9 +8,21 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
-@Table(name = "feedback")
+@Table(
+        name = "feedback",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        columnNames = {
+                                "evaluator_student_id",
+                                "student_id",
+                                "group_id"
+                        }
+                )
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,10 +36,13 @@ public class Feedback
     private Long idFeedback;
 
     @Column
-    private Long studentId;
+    private UUID studentId;
 
     @Column
-    private Long groupId;
+    private UUID groupId;
+
+    @Column(name = "evaluator_student_id", nullable = false)
+    private Long evaluatorStudentId;
 
     @Column(nullable = false)
     private Integer communication;

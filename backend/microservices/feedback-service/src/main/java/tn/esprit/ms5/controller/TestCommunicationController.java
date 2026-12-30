@@ -1,3 +1,4 @@
+/*
 package tn.esprit.ms5.controller;
 
 import lombok.RequiredArgsConstructor;
@@ -15,4 +16,4 @@ public class TestCommunicationController {
     public String testProfiling() {
         return etudiantClient.hello();
     }
-}
+}*/
