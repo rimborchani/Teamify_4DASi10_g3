@@ -20,4 +20,8 @@ public class GroupesProducer {
         rabbitTemplate.convertAndSend(RabbitMQConfig.GAMIFICATION_QUEUE, message);
         System.out.println("Équipe envoyée à RabbitMQ : " + message);
     }
+
+    public void envoyerAffectations(AffectationsEvent event) {
+        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, "affectations.publiees", event);
+    }
 }

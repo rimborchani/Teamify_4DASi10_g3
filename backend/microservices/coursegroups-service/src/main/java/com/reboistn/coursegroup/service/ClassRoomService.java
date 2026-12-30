@@ -16,12 +16,15 @@ public class ClassRoomService {
     private final ProjectRepository projets;
     private final AffectationRepository affectations;
     private final CourseService courses;
+    private final ProfilingVerificateur profiling;
 
-    public ClassRoomService(ClassRoomRepository classes, ProjectRepository projets, AffectationRepository affectations, CourseService courses) {
+    public ClassRoomService(ClassRoomRepository classes, ProjectRepository projets, AffectationRepository affectations,
+                            CourseService courses, ProfilingVerificateur profiling) {
         this.classes = classes;
         this.projets = projets;
         this.affectations = affectations;
         this.courses = courses;
+        this.profiling = profiling;
     }
 
     public ClassRoom trouver(UUID id) {
@@ -49,6 +52,7 @@ public class ClassRoomService {
     public ClassRoomResponse ajouterEtudiant(UUID id, String idEtudiant) {
         ClassRoom c = trouver(id);
         if (c.getEtudiantIds().contains(idEtudiant)) throw new ConflictException("Étudiant déjà dans la classe");
+        profiling.verifierEtudiant(idEtudiant);
         c.getEtudiantIds().add(idEtudiant);
         return ClassRoomResponse.from(c);
     }

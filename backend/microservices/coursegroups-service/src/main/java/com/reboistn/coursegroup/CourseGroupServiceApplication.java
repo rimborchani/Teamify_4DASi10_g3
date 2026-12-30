@@ -14,4 +14,5 @@ public class CourseGroupServiceApplication {
     public static void main(String[] args) {
         SpringApplication.run(CourseGroupServiceApplication.class, args);
     }
+
 }

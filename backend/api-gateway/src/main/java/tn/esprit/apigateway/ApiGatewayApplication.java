@@ -1,3 +1,4 @@
+
 package tn.esprit.apigateway;
 
 import config.LoadBalancerConfig;
@@ -87,6 +88,6 @@ public class ApiGatewayApplication {
                         .uri("lb://COURSE-GROUP-SERVICE"))
 
                 .build();
-
     }
 }
+
