@@ -6,6 +6,7 @@ import tn.esprit.skillexchange.messaging.QuizEventPublisher;
 import tn.esprit.skillexchange.service.QuizService;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/skills/quiz")
@@ -43,5 +44,9 @@ public class QuizController {
     @PostMapping("/{id}/generer")
     public void generer(@PathVariable Long id) {
         service.genererQuestions(id);
+    }
+    @GetMapping("/{id}/correction")
+    public List<QuizService.Ligne> correction(@PathVariable Long id, @RequestParam UUID etudiant) {
+        return service.correction(id, etudiant);
     }
 }

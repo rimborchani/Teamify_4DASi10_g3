@@ -1,4 +1,5 @@
 package tn.esprit.skillexchange.entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import tn.esprit.skillexchange.enums.StatutQuiz;
@@ -18,4 +19,9 @@ public class Quiz {
     @Enumerated(EnumType.STRING)
     private StatutQuiz statut;
     private LocalDateTime datePassage;
+    private Integer niveauVise;
+    @ElementCollection
+    @OrderColumn(name = "position")
+    @JsonIgnore
+    private List<Integer> reponses = new ArrayList<>();
 }

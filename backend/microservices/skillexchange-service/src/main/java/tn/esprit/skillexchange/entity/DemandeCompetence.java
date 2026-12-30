@@ -13,6 +13,7 @@ public class DemandeCompetence {
     private String competenceProposee;
     private String competenceRecherchee;
     private int niveauPropose;
+    private Integer niveauActuel;   // level in the wanted skill, 0 = beginner
     @Enumerated(EnumType.STRING)
     private StatutDemande statut;
     private LocalDateTime dateCreation;

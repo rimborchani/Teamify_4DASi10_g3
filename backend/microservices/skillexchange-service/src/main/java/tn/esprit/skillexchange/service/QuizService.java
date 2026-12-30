@@ -9,8 +9,10 @@ import tn.esprit.skillexchange.enums.StatutQuiz;
 import tn.esprit.skillexchange.repository.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +36,8 @@ public class QuizService {
         quiz.setCompetenceTestee(demande.getCompetenceRecherchee());
         quiz.setScoreMinimum(70);   // pass mark in %
         quiz.setStatut(StatutQuiz.A_PASSER);
+        int actuel = demande.getNiveauActuel() == null ? 0 : demande.getNiveauActuel();
+        quiz.setNiveauVise(actuel + 1);
         quizRepository.save(quiz);
         generator.generer(quiz);
     }
@@ -70,6 +74,7 @@ public class QuizService {
         quiz.setStatut(quiz.getScore() >= quiz.getScoreMinimum()
                 ? StatutQuiz.VALIDE : StatutQuiz.ECHOUE);
         quiz.setDatePassage(LocalDateTime.now());
+        quiz.setReponses(new ArrayList<>(reponses));
         return quiz;
     }
 
@@ -82,6 +87,25 @@ public class QuizService {
         if (quiz.getStatut() == StatutQuiz.A_PASSER && questions(idQuiz).isEmpty()) {
             generator.generer(quiz);
         }
+    }
+    public record Ligne(String enonce, List<String> options, Integer choix, int bonne) {}
+
+    public List<Ligne> correction(Long id, UUID etudiant) {
+        Quiz quiz = trouver(id);
+        if (!quiz.getIdEtudiant().equals(etudiant))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your quiz");
+        if (quiz.getStatut() == StatutQuiz.A_PASSER)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pass the quiz first");
+
+        List<QuestionQuiz> questions = questions(id);
+        List<Ligne> lignes = new ArrayList<>();
+        for (int i = 0; i < questions.size(); i++) {
+            QuestionQuiz q = questions.get(i);
+            Integer choix = i < quiz.getReponses().size() ? quiz.getReponses().get(i) : null;
+            lignes.add(new Ligne(q.getEnonce(), List.copyOf(q.getOptions()),
+                    choix, q.getIndexBonneReponse()));
+        }
+        return lignes;
     }
 
 }

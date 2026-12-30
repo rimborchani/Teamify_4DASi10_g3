@@ -1,7 +1,7 @@
 
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, forkJoin, of } from 'rxjs';
 import { Etudiant, EtudiantsService } from '../../core/etudiants.service';
 import {
     Appariement,
@@ -11,11 +11,14 @@ import {
     Quiz,
     Session
 } from './echange.service';
-import { COMPETENCES } from '../profil/competence';
+import { HistoriqueComponent } from './historique.component';
 
 @Component({
     selector: 'app-echange',
+    imports: [HistoriqueComponent],
     template: `
+    <div class="page">
+    <div>
     <h2>Échange de compétences</h2>
 
     <p>
@@ -36,7 +39,7 @@ import { COMPETENCES } from '../profil/competence';
         <h3>Choisissez la compétence à apprendre</h3>
         <select #apprendre>
           <option value="">Choisir une compétence…</option>
-          @for (c of competences; track c) {
+          @for (c of proposees(); track c) {
             <option [value]="c">{{ c }}</option>
           }
         </select>
@@ -46,7 +49,7 @@ import { COMPETENCES } from '../profil/competence';
         <h3>Choisissez la compétence à offrir</h3>
         <select #offrir>
           <option value="">Choisir une compétence…</option>
-          @for (c of miennes().length ? miennes() : competences; track c) {
+          @for (c of miennes(); track c) {
             <option [value]="c">{{ c }}</option>
           }
         </select>
@@ -244,9 +247,24 @@ import { COMPETENCES } from '../profil/competence';
         </button>
       </section>
     }
+    </div>
+
+    <app-historique [quiz]="mesQuiz()" [moi]="moi()" />
+    </div>
   `,
 
     styles: `
+    .page {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+    }
+
     .grille {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -333,7 +351,8 @@ export class EchangeComponent {
     private reponses: number[] = [];
     private quizOuvert = 0;
 
-    competences = COMPETENCES;
+    // compétences des autres étudiants (profiling), sans les miennes
+    proposees = signal<string[]>([]);
 
     // FILTRAGE DES DONNÉES
 
@@ -452,11 +471,40 @@ export class EchangeComponent {
             v => this.quiz.set(v)
         );
 
-        this.miennes.set([]);
+        this.chargerCompetences();
+    }
 
-        this.api.competences(this.moi()).subscribe({
-            next: v => this.miennes.set(v.map(c => c.nom)),
-            error: () => {}
+    // COMPÉTENCES DEPUIS PROFILING
+
+    private chargerCompetences() {
+        this.miennes.set([]);
+        this.proposees.set([]);
+
+        // one request per student; a failing one counts as an empty list
+        forkJoin(
+            this.etudiants().map(e =>
+                this.api.competences(e.id).pipe(catchError(() => of([])))
+            )
+        ).subscribe(listes => {
+            const miennes: string[] = [];
+            const autres = new Map<string, string>(); // lowercase -> name
+
+            listes.forEach((liste, i) => {
+                for (const c of liste) {
+                    if (this.etudiants()[i].id === this.moi()) {
+                        miennes.push(c.nom);
+                    } else {
+                        autres.set(c.nom.trim().toLowerCase(), c.nom.trim());
+                    }
+                }
+            });
+
+            for (const nom of miennes) {
+                autres.delete(nom.trim().toLowerCase());
+            }
+
+            this.miennes.set(miennes);
+            this.proposees.set([...autres.values()].sort());
         });
     }
 

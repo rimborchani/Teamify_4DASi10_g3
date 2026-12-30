@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.skillexchange.client.CompetenceDto;
 import tn.esprit.skillexchange.client.ProfilingClient;
 import tn.esprit.skillexchange.entity.DemandeCompetence;
 import tn.esprit.skillexchange.enums.StatutDemande;
@@ -22,23 +23,77 @@ public class DemandeCompetenceService {
     private final DemandeCompetenceRepository repository;
     private final AppariementService appariementService;
     private final ProfilingClient profilingClient;
-
+    private int niveauDe(List<CompetenceDto> liste, String nom) {
+        return liste.stream()
+                .filter(c -> c.nom().trim().equalsIgnoreCase(nom.trim()))
+                .mapToInt(CompetenceDto::niveau)
+                .findFirst().orElse(0);
+    }
     public DemandeCompetence create(DemandeCompetence demande) {
+
         verifierEtudiant(demande.getIdEtudiant());
+
         String veut = demande.getCompetenceRecherchee();
         String offre = demande.getCompetenceProposee();
-        if (veut == null || offre == null || veut.equalsIgnoreCase(offre))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose two different skills");
-        if (repository.findByIdEtudiant(demande.getIdEtudiant()).stream().anyMatch(d ->
-                (d.getStatut() == StatutDemande.OUVERTE || d.getStatut() == StatutDemande.APPARIEE)
-                        && d.getCompetenceRecherchee().equalsIgnoreCase(veut)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Demande already exists");
 
+        // 1. Check that both skills are provided and different
+        if (veut == null || offre == null || veut.equalsIgnoreCase(offre)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Choose two different skills"
+            );
+        }
+
+        // 2. Retrieve student's skills from Profiling Service
+        List<CompetenceDto> mes = profilingClient.competences(demande.getIdEtudiant());
+
+        // 3. Get skill levels
+        int offert = niveauDe(mes, offre);
+        int actuel = niveauDe(mes, veut);
+
+        // 4. Check that offered skill exists in student's profile
+        if (offert == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Offered skill is not in your profile"
+            );
+        }
+
+        // 5. Check that student has not already mastered the requested skill
+        if (actuel >= 5) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "You already master this skill"
+            );
+        }
+
+        // 6. Set skill levels
+        demande.setNiveauPropose(offert);
+        demande.setNiveauActuel(actuel);
+
+        // 7. Check if an active request already exists
+        if (repository.findByIdEtudiant(demande.getIdEtudiant()).stream().anyMatch(d ->
+                (d.getStatut() == StatutDemande.OUVERTE ||
+                        d.getStatut() == StatutDemande.APPARIEE)
+                        && d.getCompetenceRecherchee().equalsIgnoreCase(veut))) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Demande already exists"
+            );
+        }
+
+        // 8. Prepare new request
         demande.setId(null);
         demande.setStatut(StatutDemande.OUVERTE);
         demande.setDateCreation(LocalDateTime.now());
+
+        // 9. Save request
         DemandeCompetence saved = repository.save(demande);
-        appariementService.chercherPartenaire(saved);   // try to match now
+
+        // 10. Immediately search for a matching partner
+        appariementService.chercherPartenaire(saved);
+
         return saved;
     }
 
