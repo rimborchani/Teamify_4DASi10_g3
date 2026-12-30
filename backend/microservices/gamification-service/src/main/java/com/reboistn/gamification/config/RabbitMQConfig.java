@@ -40,5 +40,9 @@ public class RabbitMQConfig {
         admin.setAutoStartup(true);
         return admin;
     }
+    @Bean
+    public Queue quizTermineQueue() {
+        return new Queue("gamification.quiz-termine", true);
+    }
 }
 
