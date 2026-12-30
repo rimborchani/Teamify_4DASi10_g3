@@ -3,6 +3,7 @@ package com.reboistn.coursegroup.service;
 import com.reboistn.coursegroup.dto.*;
 import com.reboistn.coursegroup.entity.*;
 import com.reboistn.coursegroup.exception.*;
+import com.reboistn.coursegroup.producer.AffectationsEvent;
 import com.reboistn.coursegroup.producer.GroupesProducer;
 import com.reboistn.coursegroup.repository.*;
 import org.springframework.stereotype.Service;
@@ -117,6 +118,14 @@ public class GroupeService {
                 + v.getDemande().getProjet().getId());
         v.getEquipes().forEach(e -> groupesProducer.envoyerEquipe(
                 "Nouvelle équipe : " + e.getId() + " - " + e.getNom()));
+        // Envoi des affectations à MS7
+        var liste = v.getEquipes().stream()
+                .flatMap(e -> e.getEtudiantIds().stream()
+                        .map(etudiant -> new AffectationsEvent.Item(etudiant, e.getId().toString(), e.getNom())))
+                .toList();
+        groupesProducer.envoyerAffectations(new AffectationsEvent(
+                v.getId().toString(), v.getDemande().getProjet().getId().toString(), liste));
+
         return VersionResponse.from(v);
 
     }
