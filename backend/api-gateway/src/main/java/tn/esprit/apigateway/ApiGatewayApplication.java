@@ -57,7 +57,10 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath("/ml/v3/api-docs", "/api/schema/"))
                         .uri("lb://ML-SERVICE"))
 
-                
+                .route("gamification", r -> r.path("/api/badges/**", "/api/student-badges/**", "/api/levels/**",
+                                "/api/points/**", "/api/team-points/**", "/api/rules/**", "/api/events/**")
+                        .filters(f -> f.removeRequestHeader("Origin"))
+                        .uri("lb://gamification-service"))
 
                 .route("analytics", r -> r.path("/analytics/**")
                         .filters(f -> f.removeRequestHeader("Origin"))
