@@ -42,7 +42,7 @@ public class Feedback
     private UUID groupId;
 
     @Column(name = "evaluator_student_id", nullable = false)
-    private Long evaluatorStudentId;
+    private UUID evaluatorStudentId;
 
     @Column(nullable = false)
     private Integer communication;

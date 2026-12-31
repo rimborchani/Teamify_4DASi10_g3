@@ -3,13 +3,15 @@ package tn.esprit.ms5.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 public class CreateFeedbackRequest {
 
     private Long evaluatorStudentId;
-    private Long studentId;
-    private Long groupId;
+    private UUID studentId;
+    private UUID groupId;
     private Integer communication;
     private Integer participation;
     private Integer responsibility;

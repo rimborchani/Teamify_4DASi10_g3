@@ -69,6 +69,22 @@ public class ApiGatewayApplication {
                                 "/coursegroups/v3/api-docs", "/v3/api-docs"))
                         .uri("lb://COURSE-GROUP-SERVICE"))
 
+
+                .route("feedback-service", r -> r.path(
+                                "/api/feedback/**",
+                                "/api/interactionsociale/**",
+                                "/api/rapport/**"
+                        )
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://FEEDBACK-SERVICE"))
+
+                .route("feedback-service-docs", r -> r.path("/feedback-service/v3/api-docs")
+                        .filters(f -> f.rewritePath(
+                                "/feedback-service/v3/api-docs",
+                                "/v3/api-docs"))
+                        .uri("lb://FEEDBACK-SERVICE"))
+
+
                 .build();
 
     }
