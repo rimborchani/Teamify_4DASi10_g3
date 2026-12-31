@@ -178,6 +178,8 @@ import { HistoriqueComponent } from './historique.component';
             @if (s.statut === 'PROGRAMMEE') {
               <button
                 class="puce"
+                [disabled]="!datePassee(s)"
+                title="Disponible après la date de la session"
                 (click)="agir(api.agirSession(s.id, 'terminer', moi()))">
                 Terminer
               </button>
@@ -187,6 +189,18 @@ import { HistoriqueComponent } from './historique.component';
                 (click)="agir(api.agirSession(s.id, 'annuler', moi()))">
                 Annuler
               </button>
+            }
+
+            @if (s.statut === 'PROPOSEE' || s.statut === 'PROGRAMMEE') {
+              <br>
+              <input #nouvelle type="datetime-local">
+              <button class="puce" (click)="modifier(s.id, nouvelle.value)">
+                Modifier la date
+              </button>
+            }
+
+            @if (s.statut === 'ANNULEE') {
+              <button class="puce" (click)="supprimer(s.id)">Supprimer</button>
             }
           </article>
         } @empty {
@@ -602,6 +616,29 @@ export class EchangeComponent {
                 mode: 'PRESENTIEL'
             })
         );
+    }
+
+    // MODIFIER / SUPPRIMER UNE SESSION
+
+    datePassee(s: Session) {
+        return new Date(s.dateProgrammee) <= new Date();
+    }
+
+    modifier(id: number, date: string) {
+        if (!date) {
+            this.erreur.set('Choisissez une date.');
+            return;
+        }
+
+        this.agir(
+            this.api.modifierSession(id, this.moi(), { dateProgrammee: date })
+        );
+    }
+
+    supprimer(id: number) {
+        if (confirm('Supprimer cette session annulée ?')) {
+            this.agir(this.api.supprimerSession(id, this.moi()));
+        }
     }
 
     // OUVRIR UN QUIZ

@@ -27,7 +27,16 @@ public class SessionEchangeController {
                                     @RequestBody SessionEchange session) {
         return service.planifier(idApp, etudiant, session);
     }
+    @PutMapping("/{id}")
+    public SessionEchange modifier(@PathVariable Long id, @RequestParam UUID etudiant,
+                                   @RequestBody SessionEchange session) {
+        return service.modifier(id, etudiant, session);
+    }
 
+    @DeleteMapping("/{id}")
+    public void supprimer(@PathVariable Long id, @RequestParam UUID etudiant) {
+        service.supprimer(id, etudiant);
+    }
     @PutMapping("/{id}/accepter")
     public SessionEchange accepter(@PathVariable Long id, @RequestParam UUID etudiant) {
         return service.accepter(id, etudiant);
