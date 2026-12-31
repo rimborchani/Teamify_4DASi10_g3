@@ -1,0 +1,95 @@
+<h2>Gamification</h2>
+<div class="onglets">
+  @for (o of onglets; track o) {
+    <button type="button" [class.actif]="onglet() === o" [attr.aria-pressed]="onglet() === o" (click)="onglet.set(o); succes.set('')">{{ o }}</button>
+  }
+</div>
+@if (erreur()) { <p class="alerte" role="alert">{{ erreur() }} <button type="button" (click)="charger()">Réessayer</button></p> }
+@if (succes()) { <p role="status">{{ succes() }}</p> }
+
+@if (chargement()) { <p>Chargement…</p> }
+@else if (onglet() === 'Mon parcours') {
+  <p>{{ profil() }}</p>
+  <p class="score"><strong>{{ total() }}</strong> points, niveau {{ niveau()?.nom ?? 'non atteint' }}</p>
+  <p>@if (suivant(); as s) { Encore {{ s.pointsMinimum - total() }} points pour atteindre « {{ s.nom }} ». }
+     @else if (niveau()) { Vous êtes au niveau le plus élevé. }</p>
+  <ol class="echelle">
+    @for (n of echelle(); track n.id) {
+      <li [class.atteint]="total() >= n.pointsMinimum"><span>{{ n.nom }}</span><small>{{ n.pointsMinimum }} pts</small></li>
+    }
+  </ol>
+  <h3>Mes badges</h3>
+  <ul class="badges">
+    @for (b of badges(); track b.id) {
+      <li [class.obtenu]="mesBadges().has(b.id)">
+        <span class="medaille" aria-hidden="true">{{ mesBadges().has(b.id) ? '★' : '?' }}</span>
+        <b>{{ b.nom }}</b><small>{{ b.description }}</small>
+        <small>{{ mesBadges().has(b.id) ? 'Obtenu le ' + (mesBadges().get(b.id) | date:'dd/MM/yyyy') : 'À débloquer' }}</small>
+      </li>
+    } @empty { <li>Aucun badge n’est encore proposé.</li> }
+  </ul>
+  <h3>Historique</h3>
+  <table>
+    @for (p of historique(); track p.id) {
+      <tr><td>{{ p.dateAttribution | date:'dd/MM/yyyy' }}</td><td>{{ p.motif }}</td><td class="n">{{ p.points }} pts</td></tr>
+    } @empty { <tr><td>Terminez un quiz pour gagner vos premiers points.</td></tr> }
+  </table>
+}
+@else if (onglet() === 'Classement') {
+  <div class="colonnes">
+    <section><h3>Étudiants</h3><table>
+      @for (l of classement(); track l.id) {
+        <tr [class.moi]="l.id === moi.id"><td>{{ $index + 1 }}</td><td>{{ nom(l.id) }}</td><td class="n">{{ l.total }} pts</td></tr>
+      } @empty { <tr><td>Aucun point attribué pour le moment.</td></tr> }
+    </table></section>
+    <section><h3>Équipes</h3><table>
+      @for (l of classementEquipes(); track l.id) {
+        <tr><td>{{ $index + 1 }}</td><td>Équipe {{ l.id.slice(0, 8) }}</td><td class="n">{{ l.total }} pts</td></tr>
+      } @empty { <tr><td>Aucune équipe classée.</td></tr> }
+    </table></section>
+  </div>
+}
+@else if (onglet() === 'Attribuer') {
+  <div class="colonnes">
+    <form (submit)="attribuer('points', $event)"><h3>Points à un étudiant</h3>
+      <select name="id" required aria-label="Étudiant"><option value="">Choisir un étudiant</option>
+        @for (e of etudiants(); track e.id) { <option [value]="e.id">{{ e.prenom }} {{ e.nom }}</option> }</select>
+      <input name="points" type="number" placeholder="Points" aria-label="Points" required>
+      <input name="motif" placeholder="Motif" aria-label="Motif" required>
+      <button class="btn">Attribuer les points</button></form>
+    <form (submit)="attribuer('badge', $event)"><h3>Badge à un étudiant</h3>
+      <select name="id" required aria-label="Étudiant"><option value="">Choisir un étudiant</option>
+        @for (e of etudiants(); track e.id) { <option [value]="e.id">{{ e.prenom }} {{ e.nom }}</option> }</select>
+      <select name="badge" required aria-label="Badge"><option value="">Choisir un badge</option>
+        @for (b of badges(); track b.id) { <option [value]="b.id">{{ b.nom }}</option> }</select>
+      <button class="btn">Attribuer le badge</button></form>
+    <form (submit)="attribuer('equipe', $event)"><h3>Points à une équipe</h3>
+      <input name="id" placeholder="Identifiant de l’équipe" aria-label="Identifiant de l’équipe" required>
+      <input name="points" type="number" placeholder="Points" aria-label="Points" required>
+      <input name="motif" placeholder="Motif" aria-label="Motif" required>
+      <button class="btn">Attribuer à l’équipe</button></form>
+    <form (submit)="$event.preventDefault(); verifierAffectation(aff.value)"><h3>Vérifier une affectation</h3>
+      <input #aff placeholder="Identifiant de l’affectation" aria-label="Identifiant de l’affectation" required>
+      <button class="btn">Interroger Course Group</button>
+      <p role="status">{{ affectation() }}</p></form>
+  </div>
+}
+@else {
+  @for (c of catalogues; track c.cle) {
+    <h3>{{ c.titre }}</h3>
+    <table>
+      @for (v of liste(c.cle); track v.id) {
+        <tr>@for (ch of c.champs; track ch[0]) { <td>{{ v[ch[0]] }}</td> }
+          <td class="n"><button type="button" (click)="brouillons[c.cle] = { id: v.id, nom: v.nom, description: v.description, evenement: v.evenement, pointsAttribues: v.pointsAttribues, pointsMinimum: v.pointsMinimum, pointsMaximum: v.pointsMaximum, active: v.active, imageUrl: v.imageUrl, type: v.type, gamificationRule: v.gamificationRule }">Modifier</button>
+              <button type="button" (click)="supprimer(c.cle, v)">Supprimer</button></td></tr>
+      } @empty { <tr><td>Rien pour le moment. Ajoutez le premier élément ci-dessous.</td></tr> }
+    </table>
+    <form class="ligne" (submit)="sauver(c.cle, $event)">
+      @for (ch of c.champs; track ch[0]) {
+        <input #i [type]="ch[2]" [placeholder]="ch[1]" [attr.aria-label]="ch[1]" required [value]="brouillons[c.cle][ch[0]] ?? ''"
+          (input)="brouillons[c.cle][ch[0]] = ch[2] === 'number' ? +i.value : i.value">
+      }
+      <button class="btn">{{ brouillons[c.cle].id ? 'Enregistrer' : 'Ajouter' }}</button>
+    </form>
+  }
+}

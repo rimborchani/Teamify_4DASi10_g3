@@ -1,0 +1,26 @@
+.onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+button:not(.btn) { font: inherit; color: inherit; background: none; border: 2px dashed var(--trait); border-radius: 8px; padding: .2rem .8rem; cursor: pointer; }
+.onglets .actif { border: 2px solid var(--rouge); color: var(--rouge); }
+.alerte { border-left: 4px solid var(--rouge); padding-left: .8rem; }
+.score { font-size: 1.5rem; margin: 0; }
+.score strong { font: 4rem Schoolbell, cursive; color: var(--rouge); }
+ul, ol { list-style: none; padding: 0; }
+/* la frise à la craie : un trait continu, rempli jusqu'au niveau atteint */
+.echelle { display: flex; overflow-x: auto; }
+.echelle li { flex: 1; min-width: 110px; border-top: 4px dashed var(--trait); padding-top: .9rem; position: relative; }
+.echelle li::before { content: ''; position: absolute; top: -11px; left: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--board); border: 3px solid var(--craie); }
+.echelle .atteint { border-top: 4px solid var(--rouge); }
+.echelle .atteint::before { background: var(--rouge); border-color: var(--rouge); }
+.echelle small { display: block; opacity: .7; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; text-align: center; }
+.badges li { display: flex; flex-direction: column; align-items: center; }
+.medaille { width: 72px; height: 72px; display: grid; place-items: center; font-size: 2rem; border: 3px dashed var(--trait); border-radius: 50%; }
+.obtenu .medaille { border: 4px double var(--rouge); color: var(--rouge); transform: rotate(-8deg); }
+table { width: 100%; border-collapse: collapse; }
+td { padding: .4rem; border-bottom: 1px solid var(--trait); }
+.n { text-align: right; white-space: nowrap; }
+.moi { color: var(--rouge); }
+.colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; align-items: start; }
+.colonnes form { display: flex; flex-direction: column; gap: .8rem; }
+.ligne { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 2rem; }
+select { font: inherit; color: var(--craie); background: var(--board); border: 0; border-bottom: 2px solid var(--trait); padding: .3rem; }
