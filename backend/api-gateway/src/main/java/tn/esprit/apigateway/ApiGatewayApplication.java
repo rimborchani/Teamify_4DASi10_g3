@@ -65,6 +65,10 @@ public class ApiGatewayApplication {
                 .route("analytics", r -> r.path("/analytics/**")
                         .filters(f -> f.removeRequestHeader("Origin"))
                         .uri("lb://analytics-service"))
+
+                .route("feedback", r -> r.path("/api/feedback/**", "/api/interactionsociale/**", "/api/rapport/**")
+                        .filters(f -> f.stripPrefix(1).removeRequestHeader("Origin"))
+                        .uri("lb://feedback-service"))
                 .build();
     }
 }
