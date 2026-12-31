@@ -1,0 +1,973 @@
+<div class="an-page">
+  <!-- En-tête -->
+  <header class="an-header">
+    <div class="an-title-group">
+      <h1 class="an-title">Analytique</h1>
+      <p class="an-subtitle">
+        Suivi de l’activité des étudiants, performance des équipes et indicateurs globaux.
+      </p>
+    </div>
+
+    <div class="an-header-actions">
+      <span
+        class="an-status-badge"
+        [ngClass]="{
+          'is-up': serviceUp === true,
+          'is-down': serviceUp === false,
+          'is-checking': serviceUp === null
+        }"
+      >
+        <span class="an-status-dot"></span>
+        {{
+          serviceUp === true
+            ? 'Service UP'
+            : serviceUp === false
+              ? 'Hors ligne'
+              : 'Vérification…'
+        }}
+      </span>
+
+      <button
+        type="button"
+        class="an-btn an-btn-outline"
+        (click)="loadAllData()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Chargement…' : 'Actualiser' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- Bandeau d'erreur global -->
+  <div class="an-alert an-alert-error" *ngIf="errorMessage">
+    <span>{{ errorMessage }}</span>
+    <button type="button" class="an-link-btn" (click)="loadAllData()">Réessayer</button>
+  </div>
+
+  <!-- Notifications d'actions -->
+  <div class="an-alert an-alert-success" *ngIf="actionSuccess">
+    <span>{{ actionSuccess }}</span>
+    <button type="button" class="an-link-btn" (click)="actionSuccess = ''">Fermer</button>
+  </div>
+  <div class="an-alert an-alert-error" *ngIf="actionError">
+    <span>{{ actionError }}</span>
+    <button type="button" class="an-link-btn" (click)="actionError = ''">Fermer</button>
+  </div>
+
+  <!-- Navigation par onglets (style Teamify) -->
+  <nav class="an-tabs" role="tablist" aria-label="Sections analytiques">
+    <button
+      type="button"
+      class="an-tab"
+      [class.active]="activeTab === 'dashboard'"
+      (click)="setTab('dashboard')"
+    >
+      Tableau de bord
+    </button>
+    <button
+      type="button"
+      class="an-tab"
+      [class.active]="activeTab === 'students'"
+      (click)="setTab('students')"
+    >
+      Étudiants
+      <span class="an-tab-count">{{ students.length }}</span>
+    </button>
+    <button
+      type="button"
+      class="an-tab"
+      [class.active]="activeTab === 'groups'"
+      (click)="setTab('groups')"
+    >
+      Équipes
+      <span class="an-tab-count">{{ groups.length }}</span>
+    </button>
+    <button
+      type="button"
+      class="an-tab"
+      [class.active]="activeTab === 'comparisons'"
+      (click)="setTab('comparisons')"
+    >
+      Comparaisons
+      <span class="an-tab-count">{{ comparisons.length }}</span>
+    </button>
+    <button
+      type="button"
+      class="an-tab"
+      [class.active]="activeTab === 'events'"
+      (click)="setTab('events')"
+    >
+      Événements
+      <span class="an-tab-count">{{ events.length }}</span>
+    </button>
+  </nav>
+
+  <!-- État de chargement initial -->
+  <div class="an-loading" *ngIf="loading && !dashboard">
+    <div class="an-spinner"></div>
+    <p>Chargement des données analytiques…</p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ONGLET 1 : TABLEAU DE BORD                                -->
+  <!-- ========================================================= -->
+  <section class="an-section" *ngIf="activeTab === 'dashboard' && dashboard">
+    <!-- Synthèse -->
+    <div class="an-card an-synthesis">
+      <div class="an-synthesis-body">
+        <span class="an-eyebrow">Synthèse analytique</span>
+        <p class="an-synthesis-text">{{ getSynthesisMessage() }}</p>
+      </div>
+      <div class="an-synthesis-meta" *ngIf="lastRefresh">
+        Mise à jour : {{ lastRefresh | date: 'dd/MM/yyyy HH:mm:ss' }}
+      </div>
+    </div>
+
+    <!-- Cartes KPI principales -->
+    <div class="an-kpi-grid">
+      <div class="an-kpi-card">
+        <span class="an-kpi-label">Étudiants suivis</span>
+        <strong class="an-kpi-value">{{ dashboard.totalStudents }}</strong>
+        <span class="an-kpi-hint">Participation active</span>
+      </div>
+      <div class="an-kpi-card">
+        <span class="an-kpi-label">Équipes / Groupes</span>
+        <strong class="an-kpi-value">{{ dashboard.totalGroups }}</strong>
+        <span class="an-kpi-hint">
+          {{ dashboard.completedGroups }} terminé(s)
+        </span>
+      </div>
+      <div class="an-kpi-card">
+        <span class="an-kpi-label">Contributions</span>
+        <strong class="an-kpi-value">{{ dashboard.totalContributions }}</strong>
+        <span class="an-kpi-hint">Activité cumulée</span>
+      </div>
+      <div class="an-kpi-card">
+        <span class="an-kpi-label">Tâches réalisées</span>
+        <strong class="an-kpi-value">{{ dashboard.completedTasks }}</strong>
+        <span class="an-kpi-hint">Tâches validées</span>
+      </div>
+      <div class="an-kpi-card">
+        <span class="an-kpi-label">Points gagnés</span>
+        <strong class="an-kpi-value an-accent">{{ dashboard.earnedPoints }}</strong>
+        <span class="an-kpi-hint">Gamification</span>
+      </div>
+      <div class="an-kpi-card">
+        <span class="an-kpi-label">Événements traités</span>
+        <strong class="an-kpi-value">{{ processedEventsCount }}</strong>
+        <span class="an-kpi-hint">sur {{ events.length }} reçu(s)</span>
+      </div>
+    </div>
+
+    <!-- Jauges SVG de performance -->
+    <div class="an-gauges-grid">
+      <div class="an-card an-gauge-card">
+        <svg class="an-gauge" viewBox="0 0 110 110" aria-label="Taux de complétion">
+          <circle
+            class="an-gauge-track"
+            cx="55"
+            cy="55"
+            [attr.r]="gaugeRadius"
+          ></circle>
+          <circle
+            class="an-gauge-fill an-fill-coral"
+            cx="55"
+            cy="55"
+            [attr.r]="gaugeRadius"
+            [attr.stroke-dasharray]="gaugeCircumference"
+            [attr.stroke-dashoffset]="getGaugeOffset(dashboard.completionRate, 100)"
+          ></circle>
+          <text class="an-gauge-text" x="55" y="55">
+            {{ formatNumber(dashboard.completionRate, 1) }}%
+          </text>
+          <text class="an-gauge-sub" x="55" y="70">Complétion</text>
+        </svg>
+        <div class="an-gauge-info">
+          <h3>Taux de complétion</h3>
+          <p>Proportion d’équipes ayant achevé leur projet.</p>
+        </div>
+      </div>
+
+      <div class="an-card an-gauge-card">
+        <svg class="an-gauge" viewBox="0 0 110 110" aria-label="Progression moyenne">
+          <circle
+            class="an-gauge-track"
+            cx="55"
+            cy="55"
+            [attr.r]="gaugeRadius"
+          ></circle>
+          <circle
+            class="an-gauge-fill an-fill-emerald"
+            cx="55"
+            cy="55"
+            [attr.r]="gaugeRadius"
+            [attr.stroke-dasharray]="gaugeCircumference"
+            [attr.stroke-dashoffset]="getGaugeOffset(dashboard.averageProgress, 100)"
+          ></circle>
+          <text class="an-gauge-text" x="55" y="55">
+            {{ formatNumber(dashboard.averageProgress, 1) }}%
+          </text>
+          <text class="an-gauge-sub" x="55" y="70">Avancement</text>
+        </svg>
+        <div class="an-gauge-info">
+          <h3>Progression moyenne</h3>
+          <p>Moyenne de progression de l’ensemble des équipes.</p>
+        </div>
+      </div>
+
+      <div class="an-card an-gauge-card">
+        <svg class="an-gauge" viewBox="0 0 110 110" aria-label="GPA moyen">
+          <circle
+            class="an-gauge-track"
+            cx="55"
+            cy="55"
+            [attr.r]="gaugeRadius"
+          ></circle>
+          <circle
+            class="an-gauge-fill an-fill-amber"
+            cx="55"
+            cy="55"
+            [attr.r]="gaugeRadius"
+            [attr.stroke-dasharray]="gaugeCircumference"
+            [attr.stroke-dashoffset]="getGaugeOffset(dashboard.averageGpa, 20)"
+          ></circle>
+          <text class="an-gauge-text" x="55" y="55">
+            {{ formatNumber(dashboard.averageGpa, 1) }}
+          </text>
+          <text class="an-gauge-sub" x="55" y="70">/ 20</text>
+        </svg>
+        <div class="an-gauge-info">
+          <h3>GPA moyen</h3>
+          <p>Moyenne académique globale calculée sur 20.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphiques rapides -->
+    <div class="an-two-col">
+      <div class="an-card">
+        <div class="an-card-head">
+          <h2>Progression des équipes</h2>
+          <button type="button" class="an-link-btn" (click)="setTab('groups')">
+            Voir tout →
+          </button>
+        </div>
+
+        <div class="an-empty" *ngIf="topGroups.length === 0">
+          Aucun groupe enregistré pour le moment.
+        </div>
+
+        <div class="an-bar-list" *ngIf="topGroups.length > 0">
+          <div
+            class="an-bar-row an-clickable"
+            *ngFor="let group of topGroups; trackBy: trackById"
+            (click)="openGroupDetail(group.groupId)"
+          >
+            <div class="an-bar-meta">
+              <span class="an-bar-name">Groupe #{{ group.groupId }}</span>
+              <span class="an-bar-val">
+                {{ formatNumber(group.progressPercentage, 1) }} % · GPA {{ formatNumber(group.averageGpa, 1) }}/20
+              </span>
+            </div>
+            <div class="an-progress-track">
+              <div
+                class="an-progress-fill an-bg-coral"
+                [style.width]="getBarWidth(group.progressPercentage, 100)"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="an-card">
+        <div class="an-card-head">
+          <h2>Étudiants les plus actifs</h2>
+          <button type="button" class="an-link-btn" (click)="setTab('students')">
+            Voir tout →
+          </button>
+        </div>
+
+        <div class="an-empty" *ngIf="topStudents.length === 0">
+          Aucun étudiant suivi pour le moment.
+        </div>
+
+        <div class="an-bar-list" *ngIf="topStudents.length > 0">
+          <div
+            class="an-bar-row"
+            *ngFor="let student of topStudents; trackBy: trackById"
+          >
+            <div class="an-bar-meta">
+              <span class="an-bar-name">
+                Étudiant #{{ student.studentId }}
+                <small class="an-muted">(Gr. #{{ student.groupId }})</small>
+              </span>
+              <span class="an-bar-val">
+                {{ student.totalContributions }} contrib. · {{ student.earnedPoints }} pts
+              </span>
+            </div>
+            <div class="an-progress-track">
+              <div
+                class="an-progress-fill an-bg-emerald"
+                [style.width]="getBarWidth(student.totalContributions, maxStudentContributions)"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- ONGLET 2 : ÉTUDIANTS                                      -->
+  <!-- ========================================================= -->
+  <section class="an-section" *ngIf="activeTab === 'students'">
+    <div class="an-card">
+      <div class="an-card-head an-wrap">
+        <div>
+          <h2>Analyse des étudiants</h2>
+          <p class="an-card-desc">
+            Suivez la participation, les tâches terminées et les points gagnés par étudiant.
+          </p>
+        </div>
+
+        <div class="an-inline-form">
+          <input
+            type="text"
+            class="an-input"
+            [(ngModel)]="studentSearch"
+            placeholder="Filtrer par ID étudiant ou groupe…"
+          />
+          <input
+            type="number"
+            class="an-input an-input-sm"
+            [(ngModel)]="lookupStudentId"
+            placeholder="ID étudiant"
+            min="1"
+          />
+          <button
+            type="button"
+            class="an-btn an-btn-primary"
+            (click)="lookupStudent()"
+            [disabled]="selectedStudentLoading"
+          >
+            Détail
+          </button>
+        </div>
+      </div>
+
+      <!-- Résultat détail d'un étudiant (GET /analytics/students/{id}) -->
+      <div class="an-subpanel" *ngIf="hasSearchedStudent">
+        <div class="an-card-head">
+          <h3>Activité détaillée — Étudiant #{{ lookupStudentId }}</h3>
+          <button type="button" class="an-link-btn" (click)="clearStudentLookup()">
+            Fermer
+          </button>
+        </div>
+
+        <p class="an-muted" *ngIf="selectedStudentLoading">Chargement…</p>
+        <p class="an-text-error" *ngIf="selectedStudentError">{{ selectedStudentError }}</p>
+
+        <div
+          class="an-mini-grid"
+          *ngIf="!selectedStudentLoading && selectedStudentRecords.length > 0"
+        >
+          <div class="an-mini-card" *ngFor="let rec of selectedStudentRecords; trackBy: trackById">
+            <div class="an-mini-title">Groupe #{{ rec.groupId }}</div>
+            <div class="an-mini-stats">
+              <span>Contributions : <strong>{{ rec.totalContributions }}</strong></span>
+              <span>Tâches : <strong>{{ rec.completedTasks }}</strong></span>
+              <span>Points : <strong class="an-accent">{{ rec.earnedPoints }}</strong></span>
+            </div>
+            <div class="an-mini-date">Màj : {{ formatDate(rec.lastUpdated) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="an-empty" *ngIf="filteredStudents.length === 0">
+        Aucun étudiant ne correspond à votre recherche.
+      </div>
+
+      <div class="an-table-wrap" *ngIf="filteredStudents.length > 0">
+        <table class="an-table">
+          <thead>
+            <tr>
+              <th>Étudiant</th>
+              <th>Groupe</th>
+              <th>Contributions</th>
+              <th>Tâches terminées</th>
+              <th>Points gagnés</th>
+              <th>Participation</th>
+              <th>Dernière Màj</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let s of filteredStudents; trackBy: trackById"
+              class="an-clickable"
+              (click)="selectStudentFromRow(s.studentId)"
+            >
+              <td><strong>#{{ s.studentId }}</strong></td>
+              <td>
+                <span class="an-badge an-badge-neutral">Groupe #{{ s.groupId }}</span>
+              </td>
+              <td>{{ s.totalContributions }}</td>
+              <td>{{ s.completedTasks }}</td>
+              <td><strong class="an-accent">{{ s.earnedPoints }} pts</strong></td>
+              <td class="an-cell-bar">
+                <div class="an-progress-track">
+                  <div
+                    class="an-progress-fill an-bg-coral"
+                    [style.width]="getBarWidth(s.earnedPoints || s.totalContributions, s.earnedPoints ? maxStudentPoints : maxStudentContributions)"
+                  ></div>
+                </div>
+              </td>
+              <td class="an-muted">{{ formatDate(s.lastUpdated) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- ONGLET 3 : ÉQUIPES / GROUPES & RAPPORTS                   -->
+  <!-- ========================================================= -->
+  <section class="an-section" *ngIf="activeTab === 'groups'">
+    <div class="an-card">
+      <div class="an-card-head">
+        <div>
+          <h2>Analyse des équipes &amp; rapports</h2>
+          <p class="an-card-desc">
+            Cliquez sur une équipe pour consulter ses membres et son rapport analytique détaillé.
+          </p>
+        </div>
+      </div>
+
+      <div class="an-empty" *ngIf="groups.length === 0">
+        Aucune donnée d’équipe disponible.
+      </div>
+
+      <div class="an-groups-grid" *ngIf="groups.length > 0">
+        <article
+          class="an-group-card"
+          *ngFor="let g of groups; trackBy: trackById"
+          [class.selected]="selectedGroup?.groupId === g.groupId"
+          (click)="openGroupDetail(g.groupId, false)"
+        >
+          <div class="an-group-head">
+            <h3>Groupe #{{ g.groupId }}</h3>
+            <span class="an-badge an-badge-coral">
+              GPA {{ formatNumber(g.averageGpa, 2) }}/20
+            </span>
+          </div>
+
+          <div class="an-group-bar">
+            <div class="an-bar-meta">
+              <span>Progression</span>
+              <strong>{{ formatNumber(g.progressPercentage, 1) }} %</strong>
+            </div>
+            <div class="an-progress-track">
+              <div
+                class="an-progress-fill an-bg-emerald"
+                [style.width]="getBarWidth(g.progressPercentage, 100)"
+              ></div>
+            </div>
+          </div>
+
+          <div class="an-group-bar">
+            <div class="an-bar-meta">
+              <span>Diversité</span>
+              <strong>{{ formatDiversity(g.diversityScore) }}</strong>
+            </div>
+            <div class="an-progress-track">
+              <div
+                class="an-progress-fill an-bg-amber"
+                [style.width]="getDiversityPercent(g.diversityScore) + '%'"
+              ></div>
+            </div>
+          </div>
+
+          <div class="an-group-foot">
+            <span>Contributions : <strong>{{ g.totalContributions }}</strong></span>
+            <span class="an-muted">{{ formatDate(g.lastUpdated) }}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Rapport détaillé du groupe sélectionné -->
+    <div class="an-card an-report-card" *ngIf="selectedGroup || groupDetailLoading || groupDetailError">
+      <div class="an-card-head an-wrap">
+        <div>
+          <h2>
+            Rapport analytique
+            <span *ngIf="selectedGroup">— Groupe #{{ selectedGroup.groupId }}</span>
+          </h2>
+          <p class="an-card-desc">
+            Synthèse détaillée pour faciliter l’évaluation et la prise de décision.
+          </p>
+        </div>
+
+        <div class="an-btn-group">
+          <button
+            type="button"
+            class="an-btn an-btn-outline"
+            (click)="downloadGroupReportJson()"
+            *ngIf="selectedGroup"
+          >
+            Export JSON
+          </button>
+          <button
+            type="button"
+            class="an-btn an-btn-outline"
+            (click)="printReport()"
+            *ngIf="selectedGroup"
+          >
+            Imprimer
+          </button>
+          <button type="button" class="an-btn an-btn-ghost" (click)="closeGroupDetail()">
+            Fermer
+          </button>
+        </div>
+      </div>
+
+      <p class="an-muted" *ngIf="groupDetailLoading">Chargement du rapport…</p>
+      <p class="an-text-error" *ngIf="groupDetailError">{{ groupDetailError }}</p>
+
+      <ng-container *ngIf="!groupDetailLoading && selectedGroup">
+        <div class="an-kpi-grid an-kpi-compact">
+          <div class="an-kpi-card">
+            <span class="an-kpi-label">GPA moyen</span>
+            <strong class="an-kpi-value">{{ formatNumber(selectedGroup.averageGpa, 2) }}/20</strong>
+          </div>
+          <div class="an-kpi-card">
+            <span class="an-kpi-label">Progression</span>
+            <strong class="an-kpi-value">{{ formatNumber(selectedGroup.progressPercentage, 1) }} %</strong>
+          </div>
+          <div class="an-kpi-card">
+            <span class="an-kpi-label">Score diversité</span>
+            <strong class="an-kpi-value">{{ formatDiversity(selectedGroup.diversityScore) }}</strong>
+          </div>
+          <div class="an-kpi-card">
+            <span class="an-kpi-label">Contributions</span>
+            <strong class="an-kpi-value an-accent">{{ selectedGroup.totalContributions }}</strong>
+          </div>
+        </div>
+
+        <!-- Champs supplémentaires renvoyés par /analytics/reports/groups/{id} -->
+        <div class="an-subpanel" *ngIf="selectedGroupReportEntries.length > 0">
+          <h3>Indicateurs du rapport</h3>
+          <div class="an-kv-grid">
+            <div class="an-kv-item" *ngFor="let entry of selectedGroupReportEntries">
+              <span class="an-kv-key">{{ entry.label }}</span>
+              <span class="an-kv-val">{{ entry.value }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Membres du groupe -->
+        <div class="an-subpanel">
+          <h3>Membres du groupe ({{ selectedGroupStudents.length }})</h3>
+          <div class="an-empty" *ngIf="selectedGroupStudents.length === 0">
+            Aucun étudiant rattaché à ce groupe pour le moment.
+          </div>
+          <div class="an-table-wrap" *ngIf="selectedGroupStudents.length > 0">
+            <table class="an-table">
+              <thead>
+                <tr>
+                  <th>Étudiant</th>
+                  <th>Contributions</th>
+                  <th>Tâches terminées</th>
+                  <th>Points gagnés</th>
+                  <th>Dernière Màj</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let member of selectedGroupStudents; trackBy: trackById">
+                  <td><strong>#{{ member.studentId }}</strong></td>
+                  <td>{{ member.totalContributions }}</td>
+                  <td>{{ member.completedTasks }}</td>
+                  <td><strong class="an-accent">{{ member.earnedPoints }} pts</strong></td>
+                  <td class="an-muted">{{ formatDate(member.lastUpdated) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- ONGLET 4 : COMPARAISONS                                   -->
+  <!-- ========================================================= -->
+  <section class="an-section" *ngIf="activeTab === 'comparisons'">
+    <div class="an-card">
+      <div class="an-card-head">
+        <div>
+          <h2>Comparer des groupes</h2>
+          <p class="an-card-desc">
+            Lancez une comparaison multi-groupes (balanceScore, GPA moyen, diversité).
+          </p>
+        </div>
+      </div>
+
+      <div class="an-compare-form">
+        <div class="an-field">
+          <label class="an-label">Groupes détectés</label>
+          <div class="an-chip-group" *ngIf="groups.length > 0">
+            <button
+              type="button"
+              class="an-chip"
+              *ngFor="let g of groups; trackBy: trackById"
+              [class.selected]="isGroupSelectedForComparison(g.groupId)"
+              (click)="toggleComparisonGroup(g.groupId)"
+            >
+              Groupe #{{ g.groupId }}
+            </button>
+          </div>
+          <span class="an-muted" *ngIf="groups.length === 0">
+            Aucun groupe existant — saisissez les IDs manuellement ci-dessous.
+          </span>
+        </div>
+
+        <div class="an-form-row">
+          <div class="an-field">
+            <label class="an-label" for="manualGroupIds">IDs manuels (séparés par des virgules)</label>
+            <input
+              id="manualGroupIds"
+              type="text"
+              class="an-input"
+              [(ngModel)]="manualGroupIdsInput"
+              placeholder="Ex : 10, 12, 15"
+            />
+          </div>
+
+          <div class="an-field">
+            <label class="an-label" for="algoType">Algorithme</label>
+            <select
+              id="algoType"
+              class="an-input"
+              [(ngModel)]="comparisonAlgorithm"
+            >
+              <option *ngFor="let algo of algorithmOptions" [value]="algo">
+                {{ algo }}
+              </option>
+            </select>
+          </div>
+
+          <div class="an-field an-field-btn">
+            <button
+              type="button"
+              class="an-btn an-btn-primary"
+              (click)="runComparison()"
+              [disabled]="comparisonSubmitting"
+            >
+              {{ comparisonSubmitting ? 'Comparaison…' : 'Lancer la comparaison' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-head">
+        <h2>Historique des comparaisons</h2>
+      </div>
+
+      <div class="an-empty" *ngIf="comparisons.length === 0">
+        Aucune comparaison enregistrée pour le moment.
+      </div>
+
+      <div class="an-bar-list" *ngIf="comparisons.length > 0">
+        <div class="an-bar-row" *ngFor="let c of comparisons; trackBy: trackById">
+          <div class="an-bar-meta">
+            <span class="an-bar-name">
+              Groupe #{{ c.groupId }}
+              <span class="an-badge an-badge-neutral">{{ c.algorithmType }}</span>
+            </span>
+            <span class="an-bar-val">
+              Équilibre : <strong>{{ formatNumber(c.balanceScore, 1) }}</strong> ·
+              GPA : {{ formatNumber(c.averageGpa, 2) }}/20 ·
+              Diversité : {{ formatDiversity(c.diversityScore) }}
+            </span>
+          </div>
+          <div class="an-progress-track">
+            <div
+              class="an-progress-fill an-bg-coral"
+              [style.width]="getBarWidth(c.balanceScore, 100)"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="an-table-wrap an-mt" *ngIf="comparisons.length > 0">
+        <table class="an-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Groupe</th>
+              <th>Algorithme</th>
+              <th>GPA moyen</th>
+              <th>Score d’équilibre</th>
+              <th>Score de diversité</th>
+              <th>Date d’exécution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of comparisons; trackBy: trackById">
+              <td>#{{ c.id }}</td>
+              <td><strong>Groupe #{{ c.groupId }}</strong></td>
+              <td><span class="an-badge an-badge-neutral">{{ c.algorithmType }}</span></td>
+              <td>{{ formatNumber(c.averageGpa, 2) }}/20</td>
+              <td><strong class="an-accent">{{ formatNumber(c.balanceScore, 1) }}</strong></td>
+              <td>{{ formatDiversity(c.diversityScore) }}</td>
+              <td class="an-muted">{{ formatDate(c.executionDate) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- ONGLET 5 : ÉVÉNEMENTS & AFFECTATIONS                      -->
+  <!-- ========================================================= -->
+  <section class="an-section" *ngIf="activeTab === 'events'">
+    <div class="an-card">
+      <div class="an-card-head an-wrap">
+        <div>
+          <h2>Journal des événements</h2>
+          <p class="an-card-desc">
+            Données reçues des autres microservices Teamify ({{ events.length }} total).
+          </p>
+        </div>
+
+        <div class="an-inline-form">
+          <input
+            type="text"
+            class="an-input"
+            [(ngModel)]="eventSearch"
+            placeholder="Filtrer type, source, statut…"
+          />
+          <button
+            type="button"
+            class="an-btn an-btn-primary"
+            (click)="toggleEventForm()"
+          >
+            {{ showEventForm ? 'Fermer' : '+ Simuler un événement' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulaire de test POST /analytics/events -->
+      <div class="an-subpanel" *ngIf="showEventForm">
+        <h3>Envoyer un événement analytique</h3>
+        <div class="an-form-grid">
+          <div class="an-field">
+            <label class="an-label" for="eventId">eventId *</label>
+            <div class="an-input-with-btn">
+              <input
+                id="eventId"
+                type="text"
+                class="an-input"
+                [(ngModel)]="newEvent.eventId"
+                placeholder="ex : evt-101"
+              />
+              <button type="button" class="an-btn an-btn-outline" (click)="regenerateEventId()">
+                Auto
+              </button>
+            </div>
+          </div>
+
+          <div class="an-field">
+            <label class="an-label" for="eventType">eventType *</label>
+            <select id="eventType" class="an-input" [(ngModel)]="newEvent.eventType">
+              <option *ngFor="let t of eventTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+
+          <div class="an-field">
+            <label class="an-label" for="sourceService">sourceService *</label>
+            <input
+              id="sourceService"
+              type="text"
+              class="an-input"
+              [(ngModel)]="newEvent.sourceService"
+              placeholder="ex : profiling-service"
+            />
+          </div>
+
+          <div class="an-field">
+            <label class="an-label" for="studentId">studentId</label>
+            <input
+              id="studentId"
+              type="number"
+              class="an-input"
+              [(ngModel)]="newEvent.studentId"
+              min="1"
+            />
+          </div>
+
+          <div class="an-field">
+            <label class="an-label" for="groupId">groupId</label>
+            <input
+              id="groupId"
+              type="number"
+              class="an-input"
+              [(ngModel)]="newEvent.groupId"
+              min="1"
+            />
+          </div>
+
+          <div class="an-field">
+            <label class="an-label" for="eventValue">value (optionnel)</label>
+            <input
+              id="eventValue"
+              type="number"
+              step="0.1"
+              class="an-input"
+              [(ngModel)]="newEvent.value"
+              placeholder="ex : 10 ou 15.5"
+            />
+          </div>
+        </div>
+
+        <div class="an-form-actions">
+          <button
+            type="button"
+            class="an-btn an-btn-primary"
+            (click)="submitEvent()"
+            [disabled]="eventSubmitting"
+          >
+            {{ eventSubmitting ? 'Envoi…' : 'Envoyer l’événement' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Détail d'un événement sélectionné -->
+      <div class="an-subpanel" *ngIf="selectedEventDetail || eventDetailLoading">
+        <div class="an-card-head">
+          <h3>Détail de l’événement</h3>
+          <button type="button" class="an-link-btn" (click)="closeEventDetail()">
+            Fermer
+          </button>
+        </div>
+        <p class="an-muted" *ngIf="eventDetailLoading">Chargement…</p>
+        <div class="an-kv-grid" *ngIf="selectedEventDetail && !eventDetailLoading">
+          <div class="an-kv-item">
+            <span class="an-kv-key">ID interne</span>
+            <span class="an-kv-val">#{{ selectedEventDetail.id }}</span>
+          </div>
+          <div class="an-kv-item">
+            <span class="an-kv-key">Event ID</span>
+            <span class="an-kv-val">{{ selectedEventDetail.eventId }}</span>
+          </div>
+          <div class="an-kv-item">
+            <span class="an-kv-key">Type</span>
+            <span class="an-kv-val">{{ selectedEventDetail.eventType }}</span>
+          </div>
+          <div class="an-kv-item">
+            <span class="an-kv-key">Service source</span>
+            <span class="an-kv-val">{{ selectedEventDetail.sourceService }}</span>
+          </div>
+          <div class="an-kv-item">
+            <span class="an-kv-key">Statut</span>
+            <span class="an-kv-val">{{ selectedEventDetail.status }}</span>
+          </div>
+          <div class="an-kv-item">
+            <span class="an-kv-key">Date</span>
+            <span class="an-kv-val">{{ formatDate(selectedEventDetail.eventDate) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="an-empty" *ngIf="filteredEvents.length === 0">
+        Aucun événement trouvé.
+      </div>
+
+      <div class="an-table-wrap" *ngIf="filteredEvents.length > 0">
+        <table class="an-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Event ID</th>
+              <th>Type</th>
+              <th>Source</th>
+              <th>Statut</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let ev of filteredEvents; trackBy: trackById"
+              class="an-clickable"
+              (click)="openEventDetail(ev.id)"
+            >
+              <td>#{{ ev.id }}</td>
+              <td><code>{{ ev.eventId }}</code></td>
+              <td><strong>{{ ev.eventType }}</strong></td>
+              <td><span class="an-badge an-badge-neutral">{{ ev.sourceService }}</span></td>
+              <td>
+                <span
+                  class="an-badge"
+                  [ngClass]="
+                    (ev.status || '').toUpperCase() === 'PROCESSED'
+                      ? 'an-badge-success'
+                      : 'an-badge-amber'
+                  "
+                >
+                  {{ ev.status }}
+                </span>
+              </td>
+              <td class="an-muted">{{ formatDate(ev.eventDate) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Affectations reçues (RabbitMQ / coursegroups-service) -->
+    <div class="an-card">
+      <div class="an-card-head">
+        <div>
+          <h2>Affectations reçues ({{ affectations.length }})</h2>
+          <p class="an-card-desc">
+            Historique synchronisé depuis <code>/analytics/affectations</code>.
+          </p>
+        </div>
+        <button type="button" class="an-btn an-btn-outline" (click)="toggleAffectations()">
+          {{ showAffectations ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+
+      <ng-container *ngIf="showAffectations">
+        <div class="an-empty" *ngIf="affectations.length === 0">
+          Aucune affectation reçue (normal si RabbitMQ est désactivé).
+        </div>
+        <div class="an-table-wrap" *ngIf="affectations.length > 0">
+          <table class="an-table">
+            <thead>
+              <tr>
+                <th>Projet</th>
+                <th>Étudiant</th>
+                <th>Équipe</th>
+                <th>ID Équipe</th>
+                <th>Version</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let aff of affectations">
+                <td>{{ aff.projet_id }}</td>
+                <td>{{ aff.id_etudiant }}</td>
+                <td><strong>{{ aff.nom_equipe }}</strong></td>
+                <td>{{ aff.id_equipe }}</td>
+                <td class="an-muted">{{ aff.version_id }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </div>
+  </section>
+</div>

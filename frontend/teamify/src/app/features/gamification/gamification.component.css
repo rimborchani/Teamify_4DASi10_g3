@@ -1,25 +1,36 @@
-.onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
-button:not(.btn) { font: inherit; color: inherit; background: none; border: 2px dashed var(--trait); border-radius: 8px; padding: .2rem .8rem; cursor: pointer; }
-.onglets .actif { border: 2px solid var(--rouge); color: var(--rouge); }
-.alerte { border-left: 4px solid var(--rouge); padding-left: .8rem; }
-.score { font-size: 1.5rem; margin: 0; }
-.score strong { font: 4rem Schoolbell, cursive; color: var(--rouge); }
+:host { --or: #ffc857; display: block; max-width: 900px; margin: 0 auto; }
+h3 { margin: 2rem 0 .8rem; }
+
+.onglets { display: inline-flex; gap: .3rem; padding: .3rem; margin-bottom: 1rem; border-radius: 99px; background: color-mix(in srgb, var(--craie) 8%, transparent); }
+button:not(.btn) { font: inherit; color: inherit; background: none; border: 1px solid var(--trait); border-radius: 99px; padding: .3rem 1rem; cursor: pointer; }
+.onglets button { border-color: transparent; }
+.onglets .actif { background: var(--rouge); color: #fff; }
+
+.score { display: flex; align-items: center; gap: 1.2rem; margin: .5rem 0; padding: 1.2rem 1.6rem; font-size: 1.5rem; border-radius: 20px; border: 2px solid var(--or); background: color-mix(in srgb, var(--or) 12%, transparent); }
+.score strong { display: grid; place-items: center; min-width: 110px; height: 110px; padding: 0 .5rem; border-radius: 50%; border: 6px solid var(--or); font: 2.8rem Schoolbell, cursive; }
+
 ul, ol { list-style: none; padding: 0; }
-/* la frise à la craie : un trait continu, rempli jusqu'au niveau atteint */
-.echelle { display: flex; overflow-x: auto; }
-.echelle li { flex: 1; min-width: 110px; border-top: 4px dashed var(--trait); padding-top: .9rem; position: relative; }
-.echelle li::before { content: ''; position: absolute; top: -11px; left: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--board); border: 3px solid var(--craie); }
-.echelle .atteint { border-top: 4px solid var(--rouge); }
-.echelle .atteint::before { background: var(--rouge); border-color: var(--rouge); }
-.echelle small { display: block; opacity: .7; }
-.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; text-align: center; }
-.badges li { display: flex; flex-direction: column; align-items: center; }
-.medaille { width: 72px; height: 72px; display: grid; place-items: center; font-size: 2rem; border: 3px dashed var(--trait); border-radius: 50%; }
-.obtenu .medaille { border: 4px double var(--rouge); color: var(--rouge); transform: rotate(-8deg); }
-table { width: 100%; border-collapse: collapse; }
-td { padding: .4rem; border-bottom: 1px solid var(--trait); }
+.echelle { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(110px, 1fr); gap: .6rem; align-items: end; overflow-x: auto; }
+.echelle li { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 70px; border: 2px dashed var(--trait); border-radius: 14px 14px 4px 4px; }
+.echelle li:nth-child(2) { min-height: 95px; }
+.echelle li:nth-child(n+3) { min-height: 120px; }
+.echelle .atteint { border: 2px solid var(--or); background: color-mix(in srgb, var(--or) 22%, transparent); }
+.echelle small { opacity: .7; }
+
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; text-align: center; }
+.badges li { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 1.2rem .8rem; border-radius: 18px; background: color-mix(in srgb, var(--craie) 7%, transparent); }
+.medaille { width: 76px; height: 84px; display: grid; place-items: center; font-size: 2rem; background: color-mix(in srgb, var(--craie) 18%, transparent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.badges .obtenu { border: 2px solid var(--or); }
+.obtenu .medaille { background: var(--or); color: #33191b; }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0 .4rem; }
+td { padding: .6rem .9rem; background: color-mix(in srgb, var(--craie) 7%, transparent); }
+td:first-child { border-radius: 10px 0 0 10px; }
+td:last-child { border-radius: 0 10px 10px 0; }
 .n { text-align: right; white-space: nowrap; }
-.moi { color: var(--rouge); }
+.moi td { color: var(--or); }
+
+.alerte { border-left: 4px solid var(--rouge); padding-left: .8rem; }
 .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; align-items: start; }
 .colonnes form { display: flex; flex-direction: column; gap: .8rem; }
 .ligne { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 2rem; }
